@@ -9,7 +9,8 @@ export NVM_DIR="$HOME/.nvm"
 echo "Installing backend dependencies..."
 cd server
 npm ci
-npm run db:push
+# no --accept-data-loss: a schema change that would delete data stops the deploy here
+npx prisma db push
 cd ..
 
 # Install dependencies for frontend
