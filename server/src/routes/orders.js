@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { authenticate, requirePermission } = require('../middleware/auth');
 
 const prisma = require('../lib/prisma');
-const { computeProductPricing, creditPurchaseBv } = require('../lib/purchasePricing');
+const { computeProductPricing, creditPurchaseBv, splitInclusiveGst } = require('../lib/purchasePricing');
 
 const ORDER_INCLUDE = {
   product: { select: { id: true, name: true, image_url: true, sku: true, stock_quantity: true } },
@@ -86,13 +86,14 @@ router.post('/', authenticate, async (req, res) => {
       include: ORDER_INCLUDE,
     });
 
-    // Auto-create purchase invoice (non-blocking — order succeeds even if invoice fails)
+    // Auto-create purchase invoice (non-blocking — order succeeds even if invoice fails).
+    // Prices are GST-inclusive — total_amount is always the charged price, and subtotal/gst_amount
+    // are back-calculated out of it via splitInclusiveGst.
     try {
-      const subtotal  = pricing.final_price;
+      const total     = pricing.final_price;
       const gstCat    = product.gst_category;
       const gstRate   = gstCat ? Number(gstCat.gst_rate) : 0;
-      const gstAmount = parseFloat(((subtotal * gstRate) / 100).toFixed(2));
-      const total     = parseFloat((subtotal + gstAmount).toFixed(2));
+      const { taxable: subtotal, gstAmount } = splitInclusiveGst(total, gstRate);
 
       // Use order ID suffix to guarantee uniqueness under concurrent requests
       const yr     = new Date().getFullYear().toString().slice(-2);

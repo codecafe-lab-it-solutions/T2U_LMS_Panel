@@ -3,6 +3,7 @@ const { authenticate, requirePermission } = require('../middleware/auth');
 
 const prisma = require('../lib/prisma');
 const { getEmployeePermissionMap } = require('../lib/employeePermissions');
+const { splitInclusiveGst } = require('../lib/purchasePricing');
 
 // ── Helper: generate invoice number ─────────────────────────────────────────
 async function nextInvoiceNumber(type) {
@@ -241,12 +242,19 @@ router.post('/', authenticate, requirePermission('admin-invoices', 'create'), as
       return res.status(400).json({ error: 'user_id, type, and subtotal are required' });
     }
 
-    const gstAmt  = gst_rate  ? Number(subtotal) * Number(gst_rate)  / 100 : 0;
-    const tdsAmt  = tds_rate  ? Number(subtotal) * Number(tds_rate)  / 100 : 0;
-    const adminCh = admin_charge ? Number(admin_charge) : 0;
-    const total   = type === 'purchase'
-      ? Number(subtotal) + gstAmt + adminCh
-      : Number(subtotal) - tdsAmt - adminCh;
+    const rawSubtotal = Number(subtotal);
+    const rate        = gst_rate ? Number(gst_rate) : 0;
+    const tdsAmt      = tds_rate ? rawSubtotal * Number(tds_rate) / 100 : 0;
+    const adminCh     = admin_charge ? Number(admin_charge) : 0;
+
+    // Purchase invoices treat the entered amount as GST-inclusive.
+    const { taxable, gstAmount } = type === 'purchase' && rate > 0
+      ? splitInclusiveGst(rawSubtotal, rate)
+      : { taxable: rawSubtotal, gstAmount: 0 };
+
+    const total = type === 'purchase'
+      ? rawSubtotal + adminCh
+      : rawSubtotal - tdsAmt - adminCh;
 
     const invoice_number = await nextInvoiceNumber(type);
 
@@ -256,9 +264,9 @@ router.post('/', authenticate, requirePermission('admin-invoices', 'create'), as
         user_id,
         type,
         status: 'pending',
-        subtotal: Number(subtotal),
-        gst_rate:    gst_rate    ? Number(gst_rate)    : null,
-        gst_amount:  gstAmt  > 0 ? gstAmt  : null,
+        subtotal: taxable,
+        gst_rate:    rate      > 0 ? rate      : null,
+        gst_amount:  gstAmount > 0 ? gstAmount : null,
         tds_rate:    tds_rate    ? Number(tds_rate)    : null,
         tds_amount:  tdsAmt  > 0 ? tdsAmt  : null,
         admin_charge: adminCh > 0 ? adminCh : null,
