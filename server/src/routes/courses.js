@@ -595,10 +595,9 @@ router.post('/:id/enroll', authenticate, async (req, res) => {
     // gets its own invoice number — the same enrollment id would otherwise collide with the
     // earlier attempt's invoice.
     //
-    // Course prices are GST-inclusive (unlike routes/orders.js's product invoices, where GST is
-    // added on top) — the price the student pays never changes based on GST category. So here
-    // total_amount is always the charged price, and subtotal/gst_amount are back-calculated
-    // out of it via splitInclusiveGst.
+    // Purchase prices are GST-inclusive — the price the student pays never changes based on
+    // GST category. So here total_amount is always the charged price, and subtotal/gst_amount
+    // are back-calculated out of it via splitInclusiveGst.
     if (pricing.final_price > 0) {
       try {
         const yr      = new Date().getFullYear().toString().slice(-2);

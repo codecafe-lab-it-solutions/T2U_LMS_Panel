@@ -354,13 +354,20 @@ export default function InvoicesPage() {
                     <div className="border-t border-border/40 pt-3 animate-in fade-in slide-in-from-top-1 duration-150">
                       <div className="bg-muted/10 border border-border/50 rounded-xl p-4 space-y-2 text-xs font-mono">
                         <div className="flex justify-between">
-                          <span className="text-muted-foreground">Subtotal</span>
+                          <span className="text-muted-foreground">
+                            {inv.type === 'purchase' && inv.gst_rate != null && Number(inv.gst_rate) > 0 ? 'Taxable Value (Excl. GST)' : 'Subtotal'}
+                          </span>
                           <span className="font-bold text-foreground">{fmt(inv.subtotal)}</span>
                         </div>
                         {inv.gst_rate != null && (
                           <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                            <span>GST ({Number(inv.gst_rate)}%){inv.gst_category ? ` — ${inv.gst_category}` : ''}</span>
-                            <span className="font-bold">+ {fmt(inv.gst_amount)}</span>
+                            <span>
+                              GST ({Number(inv.gst_rate)}%){inv.gst_category ? ` — ${inv.gst_category}` : ''}
+                              {inv.type === 'purchase' && Number(inv.gst_rate) > 0 ? ' (Included)' : ''}
+                            </span>
+                            <span className="font-bold">
+                              {inv.type === 'purchase' && Number(inv.gst_rate) > 0 ? '' : '+ '}{fmt(inv.gst_amount)}
+                            </span>
                           </div>
                         )}
                         {inv.tds_rate != null && (

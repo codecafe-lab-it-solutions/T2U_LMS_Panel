@@ -37,12 +37,13 @@ export function buildInvoiceHtml(inv: InvoiceDocData, customer: InvoiceCustomer)
   const date = formatDate(inv.created_at);
   const statusColor = STATUS_COLOR[inv.status] ?? '#6b7280';
   const isPurchase = inv.type === 'purchase';
+  const hasGst = isPurchase && inv.gst_rate != null && Number(inv.gst_rate) > 0;
 
   const rows: string[] = [
-    `<tr><td class="label">Subtotal</td><td class="amt">${money(inv.subtotal)}</td></tr>`,
+    `<tr><td class="label">${hasGst ? 'Taxable Value (Excl. GST)' : 'Subtotal'}</td><td class="amt">${money(inv.subtotal)}</td></tr>`,
   ];
   if (inv.gst_rate != null) {
-    rows.push(`<tr><td class="label">GST (${Number(inv.gst_rate)}%)${inv.gst_category ? ` — ${inv.gst_category}` : ''}</td><td class="amt plus">+ ${money(inv.gst_amount)}</td></tr>`);
+    rows.push(`<tr><td class="label">GST (${Number(inv.gst_rate)}%)${inv.gst_category ? ` — ${inv.gst_category}` : ''}${hasGst ? ' (Included)' : ''}</td><td class="amt ${hasGst ? '' : 'plus'}">${hasGst ? '' : '+ '}${money(inv.gst_amount)}</td></tr>`);
   }
   if (inv.tds_rate != null) {
     rows.push(`<tr><td class="label">TDS (${Number(inv.tds_rate)}%)</td><td class="amt minus">− ${money(inv.tds_amount)}</td></tr>`);
@@ -80,9 +81,9 @@ export function buildInvoiceHtml(inv: InvoiceDocData, customer: InvoiceCustomer)
 
 <div class="top">
   <div class="brand">
-    <h1>T2UPGRADE PVT. LTD.</h1>
+    <h1>T2upgrade pvt Ltd</h1>
     <p>Time to Upgrade — Learn · Upgrade · Earn</p>
-    <p style="font-size:10px;color:#6b7280;margin:3px 0 0;">Ward No. 18, Mochiyon Ka Mohalla, Lunkaransar, Rajasthan, India</p>
+    <p style="font-size:10px;color:#6b7280;margin:3px 0 0;">Birdhichand ji ki haveli agarwalo ka mohalla near govt girls school, Lunkaransar, Bikaner Rajasthan 334603</p>
   </div>
   <div class="meta">
     <div class="num">${inv.invoice_number}</div>
@@ -111,7 +112,7 @@ export function buildInvoiceHtml(inv: InvoiceDocData, customer: InvoiceCustomer)
 </table>
 
 <div class="footer">
-  T2UPGRADE Pvt. Ltd. • Ward No. 18, Mochiyon Ka Mohalla, Lunkaransar, Rajasthan, India<br>
+  T2upgrade pvt Ltd • Birdhichand ji ki haveli agarwalo ka mohalla near govt girls school, Lunkaransar, Bikaner Rajasthan 334603<br>
   This is a system-generated invoice and does not require a signature.<br>
   Generated on ${formatDate(new Date())}
 </div>
