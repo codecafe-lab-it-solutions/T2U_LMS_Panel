@@ -15,6 +15,7 @@ import Testimonials from './landing/Testimonials';
 import FaqAccordion from './landing/FaqAccordion';
 import Footer from './landing/Footer';
 import Modals from './landing/Modals';
+import InstructorApplicationForm from './landing/InstructorApplicationForm';
 import LeadFormModal from './landing/LeadFormModal';
 import ExploreAllCourses from './landing/ExploreAllCourses';
 import ProductsPage from './landing/ProductsPage';
@@ -25,7 +26,7 @@ import LoginPage from './LoginPage';
 import CoursePage from './landing/CoursePage';
 import NotFoundPage from './landing/NotFoundPage';
 import { BundlesPage, BundlePage } from './landing/BundlePages';
-import { parsePublicPath, NAVIGATE_EVENT, PENDING_BUNDLE_KEY, type PublicRoute } from '../lib/publicRoutes';
+import { parsePublicPath, NAVIGATE_EVENT, PENDING_BUNDLE_KEY, navigatePublic, getReferralCode, type PublicRoute } from '../lib/publicRoutes';
 import { SHOW_PRODUCTS } from '../constants/featureFlags';
 import { useSEO } from '../hooks/useSEO';
 
@@ -34,6 +35,9 @@ type LandingPage = 'home' | 'explore' | 'products' | 'login' | 'about' | 'course
 
 // Read once at module load — an emailed password-reset link lands here as ?reset_token=...
 const resetTokenFromUrl = new URLSearchParams(window.location.search).get('reset_token') || undefined;
+
+// Remember ?ref=CODE from a shared link before navigation drops the query string.
+getReferralCode();
 
 // Dedicated login URLs: /admin-login, /instructor-login, and /employee-login skip the
 // marketing site and land straight on a portal-specific sign-in screen.
@@ -57,9 +61,13 @@ export default function PublicSite() {
   // Dynamic SEO metadata per route
   const seoConfig = (() => {
     switch (currentPage) {
+      case 'login':
+      case 'course':
+      case 'bundle':
+        return null; // these pages set their own title
       case 'home':
         return {
-          title: 'Time to Upgrade | India\'s Learn-Upgrade-Earn Platform',
+          title: 'T2U — Time to Upgrade | India\'s Learn-Upgrade-Earn Platform',
           description: 'Upgrade your career with India\'s all-in-one learn, upgrade, and earn platform. Live interactive cohorts, industry certificates, and automated referral rewards.'
         };
       case 'explore':
@@ -143,10 +151,10 @@ export default function PublicSite() {
     };
   }, []);
 
-  // Enroll / partner modals
+  // Business / product modals
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalType, setModalType] = useState<'enroll' | 'instructor' | 'business' | 'product'>('enroll');
-  const [selectedCourseId, setSelectedCourseId] = useState<string | undefined>(undefined);
+  const [isInstructorFormOpen, setIsInstructorFormOpen] = useState(false);
+  const [modalType, setModalType] = useState<'business' | 'product'>('business');
   const [selectedProductTitle, setSelectedProductTitle] = useState<string | undefined>(undefined);
 
   // Lead form
@@ -160,10 +168,11 @@ export default function PublicSite() {
     else if (page === 'bundles') path = '/course-bundles';
     else if (page === 'about') path = '/about';
     else if (page === 'products') path = '/products';
+    else if (page === 'login') path = '/login';
     else if (['terms', 'privacy', 'refund', 'partner', 'instructors-hub', 'success-stories'].includes(page)) {
       path = `/${page}`;
     }
-    if (page !== 'course' && page !== 'bundle' && page !== 'login' && page !== '404' && window.location.pathname !== path) {
+    if (page !== 'course' && page !== 'bundle' && page !== '404' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
     setRouteSlug(undefined);
@@ -175,9 +184,9 @@ export default function PublicSite() {
   const handleEnrollFromPage = (bundleSlug?: string) => {
     if (bundleSlug) {
       try { sessionStorage.setItem(PENDING_BUNDLE_KEY, bundleSlug); } catch { /* ignore */ }
-      window.location.hash = '#/course-bundles';
     }
     navigate('login');
+    if (bundleSlug) window.location.replace('#/course-bundles'); // replace: keep a single /login history entry
   };
 
   const handleOpenEnrollModal = (_courseId?: string) => {
@@ -185,15 +194,11 @@ export default function PublicSite() {
   };
 
   const handleOpenInstructorModal = () => {
-    setModalType('instructor');
-    setSelectedCourseId(undefined);
-    setSelectedProductTitle(undefined);
-    setIsModalOpen(true);
+    setIsInstructorFormOpen(true);
   };
 
   const handleOpenBusinessModal = () => {
     setModalType('business');
-    setSelectedCourseId(undefined);
     setSelectedProductTitle(undefined);
     setIsModalOpen(true);
   };
@@ -212,6 +217,19 @@ export default function PublicSite() {
     return <LoginPage onBack={() => navigate('home')} resetToken={resetTokenFromUrl} portal={portalFromUrl} />;
   }
 
+  const modals = (
+    <>
+      <LeadFormModal isOpen={isLeadModalOpen} onClose={() => setIsLeadModalOpen(false)} />
+      <InstructorApplicationForm isOpen={isInstructorFormOpen} onClose={() => setIsInstructorFormOpen(false)} />
+      <Modals
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        type={modalType}
+        productTitle={selectedProductTitle}
+      />
+    </>
+  );
+
   if (currentPage === 'about') {
     return (
       <>
@@ -220,19 +238,21 @@ export default function PublicSite() {
           onOpenPartnerModal={handleOpenBusinessModal}
           onNavigateToHome={() => navigate('home')}
           onNavigateToAbout={() => navigate('about')}
-          onNavigateToExplore={() => navigate('explore')}
+          onNavigateToExplore={() => navigatePublic('/courses')}
           onNavigateToProducts={() => navigate('products')}
           onLoginClick={() => navigate('login')}
           currentPage={currentPage}
         />
-        <AboutPage onBack={() => navigate('home')} onNavigateToLogin={() => navigate('login')} />
+        <AboutPage onNavigateToLogin={() => navigate('login')} />
         <Footer
           onOpenEnrollModal={handleOpenEnrollModal}
           onOpenInstructorModal={handleOpenInstructorModal}
           onOpenBusinessModal={handleOpenBusinessModal}
           onNavigateToContent={(page) => navigate(page)}
+          onNavigateToProducts={SHOW_PRODUCTS ? () => navigate('products') : undefined}
           showCTAs={false}
         />
+        {modals}
       </>
     );
   }
@@ -249,7 +269,7 @@ export default function PublicSite() {
         onOpenPartnerModal={handleOpenBusinessModal}
         onNavigateToHome={() => navigate('home')}
         onNavigateToAbout={() => navigate('about')}
-        onNavigateToExplore={() => navigate('explore')}
+        onNavigateToExplore={() => navigatePublic('/courses')}
         onNavigateToProducts={() => navigate('products')}
         onLoginClick={() => navigate('login')}
         currentPage={currentPage}
@@ -268,7 +288,7 @@ export default function PublicSite() {
               onNavigateToProducts={() => navigate('products')}
               onOpenOrderModal={handleOpenProductModal}
             />
-            <LearnFromExperts onOpenEnrollModal={handleOpenEnrollModal} />
+            <LearnFromExperts onOpenEnrollModal={handleOpenEnrollModal} onJoinAsMentor={handleOpenInstructorModal} />
             <IncomeSection />
             <AppShowcase />
             <FrappeAdmin />
@@ -337,18 +357,11 @@ export default function PublicSite() {
         onOpenInstructorModal={handleOpenInstructorModal}
         onOpenBusinessModal={handleOpenBusinessModal}
         onNavigateToContent={(page) => navigate(page)}
+        onNavigateToProducts={SHOW_PRODUCTS ? () => navigate('products') : undefined}
         showCTAs={currentPage === 'home' || currentPage === 'explore' || currentPage === 'bundles'}
       />
 
-      {/* Modals */}
-      <LeadFormModal isOpen={isLeadModalOpen} onClose={() => setIsLeadModalOpen(false)} />
-      <Modals
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        type={modalType}
-        initialCourseId={selectedCourseId}
-        productTitle={selectedProductTitle}
-      />
+      {modals}
     </div>
   );
 }

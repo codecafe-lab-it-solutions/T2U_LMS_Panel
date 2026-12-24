@@ -111,6 +111,12 @@ function MainLayoutContent() {
 
     const onPop = () => {
       const t = tabFromHash();
+      if (!useAppStore.getState().isAuthenticated) {
+        // Logged out: PublicSite owns history, so never cancel Back here. A hash set before
+        // sign-in ("Enroll in Bundle") is the tab to open after login.
+        if (t) pendingTab.current = t;
+        return;
+      }
       if (t === null) {
         // Back went past the app (empty hash / pre-app URL).
         // history.go(1) cancels the navigation without truncating forward history,

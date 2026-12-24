@@ -25,6 +25,15 @@ export function formatDate(val: string | number | Date | null | undefined, fallb
   return `${day}/${month}/${year}`;
 }
 
+/** Typed DD/MM/YYYY (or DDMMYYYY) to YYYY-MM-DD; '' when incomplete or not a real date. */
+export function parseDateInput(text: string): string {
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text.trim()) ?? /^(\d{2})(\d{2})(\d{4})$/.exec(text.trim());
+  if (!m) return '';
+  const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : '';
+}
+
 export function formatDateTime(val: string | number | Date | null | undefined, fallback = '—'): string {
   if (!val) return fallback;
   const d = val instanceof Date ? val : new Date(val);

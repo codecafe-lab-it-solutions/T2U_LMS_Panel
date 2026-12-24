@@ -17,8 +17,7 @@ export default function Hero({ onOpenEnrollModal }: HeroProps) {
   const headline = heroData?.headline || null;
   const subheadline = heroData?.subheadline || null;
   const ctaText = heroData?.cta_text || 'Start Learning';
-  const DEMO_HERO_VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4';
-  const heroVideoUrl: string | null = heroData?.video_url || DEMO_HERO_VIDEO;
+  const heroVideoUrl: string | null = heroData?.video_url || null;
   const [videoPlaying, setVideoPlaying] = useState(false);
   const getYouTubeId = (url: string) => {
     const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);

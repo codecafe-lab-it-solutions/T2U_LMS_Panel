@@ -72,6 +72,9 @@ function parseVideoSource(url: string) {
   return { type: 'iframe', embedUrl: url, thumbUrl: '' };
 }
 
+// The card adds quote marks; some stories are saved with their own.
+const stripQuotes = (text?: string | null) => (text || '').trim().replace(/^["“]+|["”]+$/g, '');
+
 function VideoPlayer({ videoUrl, title }: { videoUrl: string; title: string }) {
   const parsed = parseVideoSource(videoUrl);
   const mediaUrl = getMediaUrl(parsed.embedUrl);
@@ -307,7 +310,7 @@ export default function Testimonials() {
       outcomeTag: t.outcome_tag || 'Career Upgrade',
       videoUrl: t.video_url,
       posterUrl: t.photo_url || '',
-      quote: t.story_text || '',
+      quote: stripQuotes(t.story_text),
       starRating: t.star_rating || 5,
     }));
 
@@ -490,7 +493,7 @@ export default function Testimonials() {
                         </div>
                       </div>
                       <p className="text-sm text-white/85 leading-relaxed italic">
-                        "{t.story_text}"
+                        "{stripQuotes(t.story_text)}"
                       </p>
                     </div>
 

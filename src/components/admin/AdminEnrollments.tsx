@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, getMediaUrl } from '../../services/api';
 import { useEmployeePermission } from '../../hooks/useEmployeePermission';
@@ -194,8 +194,8 @@ function CourseEnrollments() {
                 const badge = STATUS_BADGE[e.payment_status] ?? STATUS_BADGE.pending;
                 const isExpanded = expandedId === e.id;
                 return (
-                  <>
-                    <tr key={e.id} className="hover:bg-muted/30 transition-colors">
+                  <Fragment key={e.id}>
+                    <tr className="hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3">
                         <div className="font-medium text-foreground">{e.student?.full_name || '—'}</div>
                         <div className="text-xs text-muted-foreground">{e.student?.email || '—'}</div>
@@ -266,7 +266,7 @@ function CourseEnrollments() {
                       </td>
                     </tr>
                     {isExpanded && (
-                      <tr key={`${e.id}-details`} className="bg-muted/20">
+                      <tr className="bg-muted/20">
                         <td colSpan={5} className="px-4 py-4">
                           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                             <div>
@@ -313,7 +313,7 @@ function CourseEnrollments() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>

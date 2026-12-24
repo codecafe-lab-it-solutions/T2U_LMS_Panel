@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { api } from '../services/api';
 import { useSEO } from '../hooks/useSEO';
+import { getReferralCode } from '../lib/publicRoutes';
 import {
   Lock, ArrowRight, Sun, Moon, Rocket, User, Briefcase, ArrowLeft,
   Sparkles, UserPlus, LogIn, Eye, EyeOff, Phone, ShieldCheck, Mail, KeyRound
@@ -53,7 +54,7 @@ export default function LoginPage({ onBack, resetToken, portal }: LoginPageProps
     name: '', email: '', mobile: '', password: '', confirmPassword: '',
     role: (portal === 'instructor' ? 'instructor' : 'student') as 'student' | 'instructor',
     fatherName: '', gender: '' as '' | 'male' | 'female' | 'other', dob: '', address: '',
-    sponsorId: '', position: '' as '' | 'left' | 'right',
+    sponsorId: getReferralCode(), position: '' as '' | 'left' | 'right',
     nomineeName: '', nomineeDob: '', nomineeMobile: '', nomineeRelationship: '',
   });
   const [showNominee, setShowNominee] = useState(false);

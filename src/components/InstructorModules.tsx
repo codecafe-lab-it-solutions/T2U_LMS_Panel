@@ -26,7 +26,7 @@ import { useDebounce } from '../hooks/useDebounce';
 import { formatDate } from '../utils/date';
 import { useFilterParams } from '../hooks/useFilterParams';
 
-// â”€â”€ Instructor Quiz Management (real API) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Instructor Quiz Management (real API) ─────────────────────────────────────
 function InstructorQuizManagement() {
   const { setActiveTab, authToken } = useAppStore();
   const qc = useQueryClient();
@@ -409,7 +409,7 @@ export default function InstructorModules() {
                         )}
                         <h4 className="text-xs font-bold text-foreground truncate mt-1.5">{course.title}</h4>
                         <span className="text-[10px] text-muted-foreground block font-mono">
-                          {course.duration_hrs ? `${course.duration_hrs}h total` : 'Self-paced'} Â· {course.status}
+                          {course.duration_hrs ? `${course.duration_hrs}h total` : 'Self-paced'} · {course.status}
                         </span>
                       </div>
                     </div>
@@ -541,7 +541,7 @@ export default function InstructorModules() {
                                 Grade
                               </Button>
                             ) : (
-                              <span className="text-[10px] text-muted-foreground font-sans">Verified âœ“</span>
+                              <span className="text-[10px] text-muted-foreground font-sans">Verified ✓</span>
                             )}
                           </td>
                         </tr>

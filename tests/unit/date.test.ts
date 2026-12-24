@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDate, formatDateTime } from '../../src/utils/date';
+import { formatDate, formatDateTime, parseDateInput } from '../../src/utils/date';
 
 test('formatDate: correctly formats YYYY-MM-DD date strings without timezone shifts', () => {
   assert.equal(formatDate('2026-06-21'), '21/06/2026');
@@ -45,3 +45,11 @@ test('formatDateTime: handles empty and fallback values', () => {
   assert.equal(formatDateTime(null, 'No time'), 'No time');
 });
 
+
+test('parseDateInput reads DD/MM/YYYY and rejects partial or impossible dates', () => {
+  assert.equal(parseDateInput('05/06/2026'), '2026-06-05');
+  assert.equal(parseDateInput('5/6/2026'), '2026-06-05');
+  assert.equal(parseDateInput('05062026'), '2026-06-05');
+  assert.equal(parseDateInput('29/02/2024'), '2024-02-29');
+  for (const bad of ['', '05/06/20', '31/02/2026', '06/15/2026', 'abc']) assert.equal(parseDateInput(bad), '');
+});

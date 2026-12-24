@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import FullscreenPdfViewer from './FullscreenPdfViewer';
-import { formatDate } from '../utils/date';
+import { formatDate, formatDateTime } from '../utils/date';
 
 type Tab = 'overview' | 'modules' | 'quizzes' | 'assignments' | 'live-classes';
 
@@ -482,7 +482,7 @@ export default function StudentCourseView({
                     <div className="flex flex-wrap gap-3 text-[10px] text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {new Date(lc.scheduled_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                        {formatDateTime(lc.scheduled_at)}
                       </span>
                       {lc.duration_mins && (
                         <span className="flex items-center gap-1">

@@ -24,6 +24,20 @@ export const NAVIGATE_EVENT = 't2u:navigate';
 // sign-in and opens that bundle's payment dialog.
 export const PENDING_BUNDLE_KEY = 't2u-pending-bundle';
 
+// Shared links look like /products?ref=CODE. In-site navigation drops the query string, so the code
+// is kept in localStorage; the signup form, lead forms and the student shop all read it from there.
+const REFERRAL_KEY = 't2u_ref_code';
+
+export function getReferralCode(): string {
+  const fromUrl = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase().slice(0, 50);
+  try {
+    if (fromUrl) localStorage.setItem(REFERRAL_KEY, fromUrl);
+    return fromUrl || localStorage.getItem(REFERRAL_KEY) || '';
+  } catch {
+    return fromUrl || '';
+  }
+}
+
 import { SHOW_PRODUCTS } from '../constants/featureFlags';
 
 export function parsePublicPath(pathname: string): PublicRoute {

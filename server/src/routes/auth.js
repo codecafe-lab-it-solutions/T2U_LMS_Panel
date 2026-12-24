@@ -397,6 +397,7 @@ router.get('/me', authenticate, async (req, res) => {
       where: { id: req.user.id },
       select: {
         id: true, full_name: true, email: true, phone: true, role: true, referral_code: true, kyc_status: true, profile_photo_url: true, bio: true, created_at: true, bank_account_no: true, bank_ifsc: true, bank_name: true, bank_holder_name: true, terms_accepted: true, course_upload_approved: true,
+        is_distributor: true, package_id: true,
         father_name: true, gender: true, dob: true, address: true,
         nominee_name: true, nominee_dob: true, nominee_mobile: true, nominee_relationship: true,
       },

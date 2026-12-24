@@ -69,7 +69,7 @@ export default function AppShowcase() {
     { title: "Auto-generated certificates", desc: "Deploy internationally valid PDF certificates instantly.", icon: <CertIcon /> },
     { title: "In-App e-commerce store", desc: "Buy printed books and study materials, courses, and Marketing items like posters and banners.", icon: <StoreIcon /> },
     { title: "Wallet that tracks all your referral earnings", desc: "See all your earnings - from people you've referred and from your own work.", icon: <WalletIconComponent /> },
-    { title: " automatic WhatsApp and app notifications", desc: "Instant updates about your earnings and classes on commissions and lectures.", icon: <WhatsAppLogo /> }
+    { title: "Automatic WhatsApp and app notifications", desc: "Instant updates about your classes, lectures, and commissions.", icon: <WhatsAppLogo /> }
   ];
 
 

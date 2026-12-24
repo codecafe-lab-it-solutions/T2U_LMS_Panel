@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Calendar, Users, BookOpen, GraduationCap, Briefcase, Globe, Code, Cpu, BarChart2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { formatCourseDuration as formatDuration } from '../../utils/courseDuration';
 import { getMediaUrl } from '../../services/api';
 import { InstructorDisplay } from '../common/InstructorDisplay';
 
@@ -12,13 +13,6 @@ const ACCENT_GRADIENTS = [
   'from-[#9333ea] via-[#d946ef] to-[#fbbf24]',
   'from-[#0f766e] via-[#14b8a6] to-[#f97316]',
 ];
-
-function formatDuration(hrs: number | null | undefined): string {
-  if (!hrs) return 'Self-paced';
-  if (hrs >= 40) return `${Math.round(hrs / 8)} days`;
-  if (hrs >= 10) return `${Math.round(hrs / 8)} weeks`;
-  return `${hrs} hrs`;
-}
 
 interface CourseCarouselProps {
   courses: any[];

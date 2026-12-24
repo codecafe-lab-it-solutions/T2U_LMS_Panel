@@ -14,9 +14,11 @@ export default function FaqAccordion() {
     staleTime: 60_000,
   });
 
-  // Use CMS FAQs if any exist, otherwise fall back to hardcoded
+  // Use CMS FAQs if any exist, otherwise fall back to hardcoded. Repeated questions show once.
   const filteredFaqs = cmsFaqs.length > 0
-    ? cmsFaqs.map((f: any) => ({ id: f.id, question: f.question, answer: f.answer }))
+    ? cmsFaqs
+        .filter((f: any, i: number) => cmsFaqs.findIndex((x: any) => x.question === f.question) === i)
+        .map((f: any) => ({ id: f.id, question: f.question, answer: f.answer }))
     : FAQS;
 
   const toggleAccordion = (id: string) => {

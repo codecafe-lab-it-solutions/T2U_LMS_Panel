@@ -747,7 +747,8 @@ async function main() {
     });
   }
 
-  await prisma.faq.createMany({
+  // faqs has no unique column, so skipDuplicates cannot stop repeat runs from duplicating rows.
+  if ((await prisma.faq.count()) === 0) await prisma.faq.createMany({
     data: [
       { question: 'Is T2U a legal company?', answer: 'Yes, T2U is registered under the Consumer Protection (Direct Selling) Rules, 2021.', order_index: 1, is_active: true },
       { question: 'How do I withdraw my earnings?', answer: 'Complete KYC verification, then submit a withdrawal request from your dashboard. Processing takes 3-5 business days.', order_index: 2, is_active: true },
@@ -755,7 +756,6 @@ async function main() {
       { question: 'What packages are available?', answer: 'We offer Starter (₹4,999), Basic (₹9,999), Silver (₹19,999) and Gold (₹39,999) — each with different BV amounts and course access.', order_index: 4, is_active: true },
       { question: 'How is the Binary Bonus calculated?', answer: 'Binary matching runs daily. The system matches equal BV on both legs at 12% of matched BV, capped at ₹10,000 per day. Unmatched BV carries forward.', order_index: 5, is_active: true },
     ],
-    skipDuplicates: true,
   });
 
   // ── 17. PLATFORM SETTINGS ────────────────────────────────────────────────────

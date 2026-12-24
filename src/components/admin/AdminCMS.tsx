@@ -20,7 +20,7 @@ const TAB_ICONS: Record<CmsTab, any> = {
   Gallery: Image, Certifications: Award, Documents: FileText,
 };
 
-// â”€â”€ Shared: UploadField â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Shared: UploadField ───────────────────────────────────────────────────────
 interface UploadFieldProps {
   label: string;
   value: string;
@@ -173,7 +173,7 @@ function UploadField({ label, value, onChange, accept = 'image/*', previewImage 
   );
 }
 
-// â”€â”€ Hero Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Hero Tab ──────────────────────────────────────────────────────────────────
 function HeroTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -236,7 +236,7 @@ function HeroTab() {
   );
 }
 
-// â”€â”€ Testimonials Tab (text testimonials only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Testimonials Tab (text testimonials only) ─────────────────────────────────
 function TestimonialsTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -311,7 +311,7 @@ function TestimonialsTab() {
                 <span className="text-xs font-bold">{t.student_name}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-amber-500">{'â˜…'.repeat(t.star_rating)}</span>
+                <span className="text-[10px] text-amber-500">{'★'.repeat(t.star_rating)}</span>
                 {perm.delete && (
                   <button type="button" title="Delete" onClick={() => del.mutate(t.id)}
                     className="text-red-400 hover:text-red-600 transition-colors">
@@ -387,7 +387,7 @@ function VideoFramePicker({ videoUrl, onCapture }: { videoUrl: string; onCapture
           className="flex items-center gap-1.5 h-7 px-3 text-[10px] font-bold rounded-lg bg-violet-500/15 text-violet-600 border border-violet-500/30 hover:bg-violet-500/25 disabled:opacity-60 transition-colors"
         >
           {uploading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Camera className="w-3 h-3" />}
-          {captured ? 'âœ“ Captured!' : 'Capture current frame'}
+          {captured ? '✓ Captured!' : 'Capture current frame'}
         </button>
         <span className="text-[9px] text-muted-foreground">Seek to the frame you want, then click capture.</span>
       </div>
@@ -395,7 +395,7 @@ function VideoFramePicker({ videoUrl, onCapture }: { videoUrl: string; onCapture
   );
 }
 
-// â”€â”€ Video Testimonials Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Video Testimonials Tab ────────────────────────────────────────────────────
 function VideoTestimonialsTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -511,7 +511,7 @@ function VideoTestimonialsTab() {
   );
 }
 
-// â”€â”€ FAQs Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── FAQs Tab ──────────────────────────────────────────────────────────────────
 function FaqsTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -577,7 +577,7 @@ function FaqsTab() {
   );
 }
 
-// â”€â”€ Gallery Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Gallery Tab ───────────────────────────────────────────────────────────────
 function GalleryTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -778,7 +778,7 @@ function GalleryTab() {
   );
 }
 
-// â”€â”€ Certifications Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Certifications Tab ────────────────────────────────────────────────────────
 function CertificationsTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -863,7 +863,7 @@ function CertificationsTab() {
   );
 }
 
-// â”€â”€ Documents Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Documents Tab ─────────────────────────────────────────────────────────────
 function DocumentsTab() {
   const perm = useEmployeePermission('admin-cms');
   const qc = useQueryClient();
@@ -954,7 +954,7 @@ function DocumentsTab() {
   );
 }
 
-// â”€â”€ Shared spinner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Shared spinner ────────────────────────────────────────────────────────────
 function Spinner() {
   return (
     <div className="p-10 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">

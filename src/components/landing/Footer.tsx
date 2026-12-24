@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import Logo from './Logo';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../services/api';
 import { navigatePublic } from '../../lib/publicRoutes';
 import {
   ArrowRight,
@@ -35,19 +37,26 @@ export default function Footer({
   onNavigateToProducts,
   showCTAs = true
 }: FooterProps) {
+  // Same cached query as the navbar, so the links always match categories that have courses.
+  const { data: courses = [] } = useQuery<any[]>({
+    queryKey: ['public-courses'],
+    queryFn: () => api.courses.list(),
+    staleTime: 5 * 60_000,
+  });
+  const programs = (Array.from(new Set(courses.map(c => c.category).filter(Boolean))) as string[]).slice(0, 5);
 
   const b2bCards = [
     {
       title: "Corporate Training",
-      desc: "Custom training groups for your company for your staffing needs. Scaling from 10 to 1000 employees with Track each employee's learning progress."
+      desc: "Custom training groups for your company's staffing needs. Scale from 10 to 1000 employees and track each employee's learning progress."
     },
     {
       title: "Talent Hiring Pools",
-      desc: "Acquire Skilled learners who've completed real projects across five Important skills for digital jobs instantly."
+      desc: "Hire skilled learners who've completed real projects across the skills digital jobs need."
     },
     {
       title: "Channel Partnerships",
-      desc: "Enroll as a Official partner who refers people in your area and unlock Special profit-sharing plan for your company."
+      desc: "Enroll as an official partner who refers people in your area and unlock a special profit-sharing plan for your company."
     }
   ];
 
@@ -111,7 +120,7 @@ export default function Footer({
                   Train your team. Hire from us. Grow with us.
                 </h2>
                 <p className="text-base sm:text-lg text-white/70 mt-3 leading-relaxed">
-                  Work together to train and hire skilled people for Modern companies that want to grow, recruitment networks, and marketing agencies.
+                  Work together to train and hire skilled people for modern companies that want to grow, recruitment networks, and marketing agencies.
                 </p>
               </div>
 
@@ -262,50 +271,16 @@ export default function Footer({
                   Programs
                 </h4>
                 <ul className="space-y-2.5 text-xs text-white/70">
+                  {programs.map((cat) => {
+                    const href = `/courses?category=${encodeURIComponent(cat)}`;
+                    return (
+                      <li key={cat}>
+                        <a href={href} onClick={(e) => { e.preventDefault(); navigatePublic(href); }} className="hover:text-brand-coral transition-colors">{cat}</a>
+                      </li>
+                    );
+                  })}
                   <li>
-                    <a
-                      href="/courses?category=Spoken%20English"
-                      onClick={(e) => { e.preventDefault(); navigatePublic('/courses?category=' + encodeURIComponent('Spoken English')); }}
-                      className="hover:text-brand-coral transition-colors"
-                    >
-                      Spoken English
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/courses?category=Computer%20Skills"
-                      onClick={(e) => { e.preventDefault(); navigatePublic('/courses?category=' + encodeURIComponent('Computer Skills')); }}
-                      className="hover:text-brand-coral transition-colors"
-                    >
-                      Computer Skills
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/courses?category=AI%20%26%20Automation"
-                      onClick={(e) => { e.preventDefault(); navigatePublic('/courses?category=' + encodeURIComponent('AI & Automation')); }}
-                      className="hover:text-brand-coral transition-colors"
-                    >
-                      AI &amp; Automation
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/courses?category=Digital%20Marketing"
-                      onClick={(e) => { e.preventDefault(); navigatePublic('/courses?category=' + encodeURIComponent('Digital Marketing')); }}
-                      className="hover:text-brand-coral transition-colors"
-                    >
-                      Digital Marketing
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/courses?category=Sales%20%26%20Leadership"
-                      onClick={(e) => { e.preventDefault(); navigatePublic('/courses?category=' + encodeURIComponent('Sales & Leadership')); }}
-                      className="hover:text-brand-coral transition-colors"
-                    >
-                      Sales &amp; Leadership
-                    </a>
+                    <a href="/courses" onClick={(e) => { e.preventDefault(); navigatePublic('/courses'); }} className="hover:text-brand-coral transition-colors">All Courses</a>
                   </li>
                 </ul>
               </div>
@@ -316,12 +291,12 @@ export default function Footer({
                   Company
                 </h4>
                 <ul className="space-y-2.5 text-xs text-white/70">
-                  <li><a href="#about" onClick={(e)=>{e.preventDefault(); onNavigateToContent('about');}} className="hover:text-brand-coral transition-colors">About T2U</a></li>
-                  <li><a href="#partner" onClick={(e)=>{e.preventDefault(); onNavigateToContent('partner');}} className="hover:text-brand-coral transition-colors">Become Partner</a></li>
-                  <li><a href="#instructors" onClick={(e)=>{e.preventDefault(); onNavigateToContent('instructors-hub');}} className="hover:text-brand-coral transition-colors">Instructors Hub</a></li>
-                  <li><a href="#success" onClick={(e)=>{e.preventDefault(); onNavigateToContent('success-stories');}} className="hover:text-brand-coral transition-colors">Success Stories</a></li>
+                  <li><a href="/about" onClick={(e)=>{e.preventDefault(); onNavigateToContent('about');}} className="hover:text-brand-coral transition-colors">About T2U</a></li>
+                  <li><a href="/partner" onClick={(e)=>{e.preventDefault(); onNavigateToContent('partner');}} className="hover:text-brand-coral transition-colors">Become Partner</a></li>
+                  <li><a href="/instructors-hub" onClick={(e)=>{e.preventDefault(); onNavigateToContent('instructors-hub');}} className="hover:text-brand-coral transition-colors">Instructors Hub</a></li>
+                  <li><a href="/success-stories" onClick={(e)=>{e.preventDefault(); onNavigateToContent('success-stories');}} className="hover:text-brand-coral transition-colors">Success Stories</a></li>
                   {onNavigateToProducts && (
-                    <li><a href="#products" onClick={(e)=>{e.preventDefault(); onNavigateToProducts();}} className="text-brand-mustard hover:text-brand-coral transition-colors font-semibold">T2U Product Store</a></li>
+                    <li><a href="/products" onClick={(e)=>{e.preventDefault(); onNavigateToProducts();}} className="text-brand-mustard hover:text-brand-coral transition-colors font-semibold">T2U Product Store</a></li>
                   )}
                 </ul>
               </div>
@@ -332,9 +307,9 @@ export default function Footer({
                   Legal Policy
                 </h4>
                 <ul className="space-y-2.5 text-xs font-medium text-white/70">
-                  <li><a href="#terms" onClick={(e)=>{e.preventDefault(); onNavigateToContent('terms');}} className="hover:text-brand-coral transition-colors">Terms &amp; Conditions</a></li>
-                  <li><a href="#privacy" onClick={(e)=>{e.preventDefault(); onNavigateToContent('privacy');}} className="hover:text-brand-coral transition-colors">Privacy Policy</a></li>
-                  <li><a href="#refund" onClick={(e)=>{e.preventDefault(); onNavigateToContent('refund');}} className="hover:text-brand-coral transition-colors">Refund Policy</a></li>
+                  <li><a href="/terms" onClick={(e)=>{e.preventDefault(); onNavigateToContent('terms');}} className="hover:text-brand-coral transition-colors">Terms &amp; Conditions</a></li>
+                  <li><a href="/privacy" onClick={(e)=>{e.preventDefault(); onNavigateToContent('privacy');}} className="hover:text-brand-coral transition-colors">Privacy Policy</a></li>
+                  <li><a href="/refund" onClick={(e)=>{e.preventDefault(); onNavigateToContent('refund');}} className="hover:text-brand-coral transition-colors">Refund Policy</a></li>
                 </ul>
               </div>
             </div>

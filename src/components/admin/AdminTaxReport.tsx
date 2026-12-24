@@ -8,6 +8,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '../../utils/date';
+import { Input } from '@/components/ui/input';
 
 type ReportTab = 'gst' | 'tds';
 
@@ -29,13 +30,13 @@ function DateFilter({
       <CardContent className="p-4 flex flex-wrap items-end gap-4">
         <div className="space-y-1">
           <label className="text-[9px] font-bold text-muted-foreground uppercase block">From Date</label>
-          <input type="date" title="From date" value={from} onChange={e => onFrom(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-border bg-muted/20 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono" />
+          <Input type="date" title="From date" value={from} onChange={e => onFrom(e.target.value)}
+            className="h-9 w-36 bg-muted/20 text-xs font-mono" />
         </div>
         <div className="space-y-1">
           <label className="text-[9px] font-bold text-muted-foreground uppercase block">To Date</label>
-          <input type="date" title="To date" value={to} onChange={e => onTo(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-border bg-muted/20 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono" />
+          <Input type="date" title="To date" value={to} onChange={e => onTo(e.target.value)}
+            className="h-9 w-36 bg-muted/20 text-xs font-mono" />
         </div>
         <Button onClick={onGenerate} disabled={loading}
           className="h-9 text-xs bg-rose-500 hover:bg-rose-600 text-white font-bold px-5">

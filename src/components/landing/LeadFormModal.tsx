@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, User, Phone, Mail, MapPin, Tag, BookOpen } from 'lucide-react';
 import { api } from '../../services/api';
+import { getReferralCode } from '../../lib/publicRoutes';
 
 /* ─── Site theme tokens ───
    bg:       #171421   dark midnight
@@ -74,7 +75,7 @@ export default function LeadFormModal({
 
   useEffect(() => {
     if (isOpen) {
-      const ref = new URLSearchParams(window.location.search).get('ref');
+      const ref = getReferralCode();
       if (ref) setReferredBy(ref);
       document.body.style.overflow = 'hidden';
     } else {
@@ -87,6 +88,7 @@ export default function LeadFormModal({
     const errs: Record<string, string> = {};
     if (!name.trim()) errs.name = 'Full name is required';
     if (!mobile.trim()) errs.mobile = 'Mobile number is required';
+    else if (!/^[0-9+\s-]{10,20}$/.test(mobile.trim())) errs.mobile = 'Enter a valid mobile number';
     if (!email.trim()) errs.email = 'Email address is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
