@@ -7,9 +7,9 @@ import {
   Cpu, Rocket, Briefcase
 } from 'lucide-react';
 import { api, getMediaUrl } from '../../services/api';
+import { navigatePublic } from '../../lib/publicRoutes';
 
 interface AboutPageProps {
-  onBack: () => void;
   onNavigateToLogin: () => void;
 }
 
@@ -69,13 +69,6 @@ const staticCerts = [
   { name: 'GST & Corporate Entity', issuer: 'Govt. of India (Rajasthan)', description: 'Registered corporate entity U80902RJ2026PTC095114 with GSTIN 08AAACC4915X2Z7.' },
 ];
 
-const staticDocuments = [
-  { name: 'Company & LMS Overview Brochure', description: 'Comprehensive guide to T2U courses, learning paths, and digital credentials.', file_type: 'PDF' },
-  { name: 'Affiliate & Earning Compensation Plan', description: 'Detailed, transparent breakdown of binary volumes, referral incentives, and payout schedules.', file_type: 'PDF' },
-  { name: 'Ethical Direct Selling Policy', description: 'Corporate compliance framework under Consumer Protection Rules, 2021.', file_type: 'PDF' },
-  { name: 'Learner Code of Conduct & Ethics', description: 'Standards of academic integrity and community collaboration across all portals.', file_type: 'PDF' },
-];
-
 const staticGallery = [
   'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600',
   'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=600',
@@ -87,7 +80,7 @@ const staticGallery = [
   'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&q=80&w=600',
 ];
 
-export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps) {
+export default function AboutPage({ onNavigateToLogin }: AboutPageProps) {
   const [lightbox, setLightbox] = useState<string | null>(null);
 
   const { data: galleryItems = [] } = useQuery<any[]>({
@@ -110,6 +103,7 @@ export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps)
     queryFn: () => api.cms.documents.list(),
     staleTime: 5 * 60 * 1000,
   });
+  const downloadableDocs = cmsDocs.filter((d: any) => d.file_url);
 
   return (
     <div className="min-h-screen bg-[#12031e] text-white selection:bg-[#f97316] selection:text-white">
@@ -146,7 +140,7 @@ export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps)
             </button>
             <button
               type="button"
-              onClick={onBack}
+              onClick={() => navigatePublic('/courses')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm backdrop-blur-sm transition-colors"
             >
               Browse Course Catalogue
@@ -315,7 +309,7 @@ export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps)
       </section>
 
       {/* ── Company Documents & Downloads ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      {downloadableDocs.length > 0 && <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">
           <SectionHeader
             badge="Official Publications"
@@ -323,11 +317,11 @@ export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps)
             sub="Access verified policy documents, curriculum outlines, and compensation guidelines."
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {(cmsDocs.length > 0 ? cmsDocs : staticDocuments).map((doc: any, i: number) => (
+            {downloadableDocs.map((doc: any, i: number) => (
               <a
                 key={doc.id ?? i}
-                href={doc.file_url ? getMediaUrl(doc.file_url) : '#'}
-                target={doc.file_url ? '_blank' : undefined}
+                href={getMediaUrl(doc.file_url)}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-4 p-5 bg-[#1e0d2f] border border-white/10 rounded-2xl hover:border-orange-500/50 hover:bg-white/5 transition-all group cursor-pointer"
               >
@@ -348,7 +342,7 @@ export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps)
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── Community Gallery ── */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#180527] border-y border-white/10">
@@ -391,7 +385,7 @@ export default function AboutPage({ onBack, onNavigateToLogin }: AboutPageProps)
             </button>
             <button
               type="button"
-              onClick={onBack}
+              onClick={() => navigatePublic('/courses')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm transition-colors"
             >
               Explore Course Catalogue

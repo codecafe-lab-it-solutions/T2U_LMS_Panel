@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Library, Loader2, Clock } from 'lucide
 import { api, getMediaUrl, getErrorMessage } from '../../services/api';
 import { navigatePublic, bundlePath, coursePath } from '../../lib/publicRoutes';
 import { NotFoundState } from './CoursePage';
+import { useSEO } from '../../hooks/useSEO';
 
 const inr = (n: number | string | null | undefined) => (n != null && Number(n) > 0 ? `₹${Number(n).toLocaleString('en-IN')}` : 'Free');
 
@@ -95,6 +96,8 @@ export function BundlePage({ slug, onBack, onEnroll, onEnquire }: {
     queryFn: () => api.courseBundles.get(slug),
     retry: false,
   });
+
+  useSEO({ title: bundle ? `${bundle.name} | T2U` : 'Course Bundle | T2U', description: bundle?.short_desc ?? undefined });
 
   if (isLoading) return <section className="bg-[#12031e] min-h-[70vh] flex items-center justify-center gap-3 text-white/60"><Loader2 className="w-5 h-5 animate-spin" />Loading bundle…</section>;
   if (error || !bundle || !bundle.is_active) {

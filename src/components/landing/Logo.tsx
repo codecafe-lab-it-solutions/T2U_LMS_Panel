@@ -10,7 +10,7 @@ export default function Logo({ className = '', iconOnly = false, size = 'md' }: 
   // Determine sizing classes - responsive to mobile
   const sizeMap = {
     sm: 'w-[200px] h-12',
-    md: 'w-[240px] sm:w-[380px] h-12 sm:h-20',
+    md: 'w-[240px] h-12 sm:h-20',
     lg: 'w-[560px] h-28',
   };
 

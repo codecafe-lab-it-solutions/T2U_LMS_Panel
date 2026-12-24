@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { PaginationFooter } from '@/components/ui/pagination-footer';
 import { formatDate } from '../../utils/date';
+import { Input } from '@/components/ui/input';
 
 const PAGE_LIMIT = 20;
 
@@ -146,13 +147,13 @@ export default function AdminWithdrawals() {
             <div className="flex flex-wrap gap-3 items-end">
               <div className="space-y-1">
                 <Label className="text-[9px] font-bold text-muted-foreground uppercase">From Date</Label>
-                <input type="date" title="Report from date" value={reportFrom} onChange={e => setReportFrom(e.target.value)}
-                  className="h-8 px-3 rounded-lg border border-border bg-muted/20 text-xs text-foreground focus:outline-none" />
+                <Input type="date" title="Report from date" value={reportFrom} onChange={e => setReportFrom(e.target.value)}
+                  className="h-8 w-36 bg-muted/20 text-xs" />
               </div>
               <div className="space-y-1">
                 <Label className="text-[9px] font-bold text-muted-foreground uppercase">To Date</Label>
-                <input type="date" title="Report to date" value={reportTo} onChange={e => setReportTo(e.target.value)}
-                  className="h-8 px-3 rounded-lg border border-border bg-muted/20 text-xs text-foreground focus:outline-none" />
+                <Input type="date" title="Report to date" value={reportTo} onChange={e => setReportTo(e.target.value)}
+                  className="h-8 w-36 bg-muted/20 text-xs" />
               </div>
               <Button size="sm" type="button" onClick={() => fetchReport()}
                 disabled={reportLoading}
@@ -203,7 +204,7 @@ export default function AdminWithdrawals() {
                           const n = Number(r.net_amount);
                           return (
                             <tr key={r.id} className="border-b border-border/20 hover:bg-muted/10">
-                              <td className="px-3 py-2 font-mono text-muted-foreground text-[10px]">{r.processed_at ? r.processed_at.substring(0,10) : '—'}</td>
+                              <td className="px-3 py-2 font-mono text-muted-foreground text-[10px]">{formatDate(r.processed_at)}</td>
                               <td className="px-3 py-2">
                                 <p className="font-bold">{r.user?.full_name || '—'}</p>
                                 <p className="text-[9px] text-muted-foreground">{r.user?.email || ''}</p>

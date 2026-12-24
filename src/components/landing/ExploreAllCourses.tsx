@@ -2,17 +2,11 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Filter, ArrowRight, TrendingUp, X, Calendar, BookOpen, CheckCircle2, Users, Loader2, GraduationCap } from 'lucide-react';
+import { formatCourseDuration as formatDuration } from '../../utils/courseDuration';
 import CourseCarousel from './CourseCarousel';
 import { api } from '../../services/api';
 import { CatalogSwitch } from './BundlePages';
 import { navigatePublic, coursePath, NAVIGATE_EVENT } from '../../lib/publicRoutes';
-
-function formatDuration(hrs: number | null | undefined): string {
-  if (!hrs) return 'Self-paced';
-  if (hrs >= 40) return `${Math.round(hrs / 8)} days`;
-  if (hrs >= 10) return `${Math.round(hrs / 8)} weeks`;
-  return `${hrs} hrs`;
-}
 
 interface ExploreAllCoursesProps {
   onOpenEnrollModal?: (courseId: string) => void;
@@ -30,11 +24,15 @@ export default function ExploreAllCourses({ onOpenEnrollModal, onBackToHome }: E
   useEffect(() => {
     const apply = () => {
       const cat = new URLSearchParams(window.location.search).get('category');
-      if (cat) setSelectedCategory(cat);
+      setSelectedCategory(cat || 'All Courses');
     };
     apply();
     window.addEventListener(NAVIGATE_EVENT, apply);
-    return () => window.removeEventListener(NAVIGATE_EVENT, apply);
+    window.addEventListener('popstate', apply);
+    return () => {
+      window.removeEventListener(NAVIGATE_EVENT, apply);
+      window.removeEventListener('popstate', apply);
+    };
   }, []);
   const [activeCourse, setActiveCourse] = useState<any | null>(null);
 

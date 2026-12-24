@@ -4,9 +4,11 @@ import {
   ArrowLeft, ArrowRight, BookOpen, Calendar, Users, TrendingUp, Loader2, AlertCircle, Library,
   CheckCircle2, Layers, HelpCircle, ClipboardList, Lock, Play, FileText, File, ChevronDown, ChevronRight, Clock, Eye,
 } from 'lucide-react';
+import { formatCourseDuration as formatDuration } from '../../utils/courseDuration';
 import { api, getMediaUrl, getErrorMessage } from '../../services/api';
 import { navigatePublic, bundlePath } from '../../lib/publicRoutes';
 import { InstructorDisplay } from '../common/InstructorDisplay';
+import { useSEO } from '../../hooks/useSEO';
 
 type Tab = 'overview' | 'modules' | 'quizzes' | 'assignments';
 
@@ -16,13 +18,6 @@ const LESSON_ICON: Record<string, React.ReactNode> = {
   text: <FileText className="w-3.5 h-3.5 text-blue-400" />,
   assignment: <ClipboardList className="w-3.5 h-3.5 text-amber-400" />,
 };
-
-function formatDuration(hrs: number | null | undefined): string {
-  if (!hrs) return 'Self-paced';
-  if (hrs >= 40) return `${Math.round(hrs / 8)} days`;
-  if (hrs >= 10) return `${Math.round(hrs / 8)} weeks`;
-  return `${hrs} hrs`;
-}
 
 // Same embed rules the student course view uses, so a course looks identical before and after enrolling.
 function MediaEmbed({ url, title, className = '' }: { url: string; title: string; className?: string }) {
@@ -69,6 +64,7 @@ export default function CoursePage({ slug, onBack, onEnroll, onEnquire }: {
     queryFn: () => api.courses.getPublic(slug),
     retry: false,
   });
+  useSEO({ title: course ? `${course.title} | T2U` : 'Course | T2U', description: course?.short_desc });
   const { data: bundles = [] } = useQuery({
     queryKey: ['course-bundles'],
     queryFn: () => api.courseBundles.list(),

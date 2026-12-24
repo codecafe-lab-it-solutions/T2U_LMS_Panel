@@ -371,7 +371,7 @@ export default function LearningSection() {
                 <div className="h-1 bg-gradient-to-r from-violet-600 via-primary to-orange-500" />
                 <CardContent className="p-6 space-y-5">
                   <div className="text-center">
-                    <span className="text-3xl font-extrabold text-foreground font-mono">â‚¹5,000</span>
+                    <span className="text-3xl font-extrabold text-foreground font-mono">₹5,000</span>
                     <span className="text-xs text-muted-foreground block mt-0.5">One-time enrollment fee</span>
                   </div>
 
@@ -473,7 +473,7 @@ export default function LearningSection() {
                           <span className="text-[8px] font-black text-amber-500 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded uppercase">Final</span>
                         )}
                         {hasPassed && (
-                          <span className="text-[8px] font-black text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase">Passed âœ“</span>
+                          <span className="text-[8px] font-black text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase">Passed ✓</span>
                         )}
                       </div>
                     </div>

@@ -82,7 +82,7 @@ export default function Navigation({
             </a>
 
             {/* Desktop Nav — 4 links: Home · Courses (dropdown) · About · Products */}
-            <nav className="hidden lg:flex items-center space-x-8">
+            <nav className="hidden lg:flex items-center space-x-4 xl:space-x-8">
 
               {/* Home */}
               <button
@@ -186,7 +186,7 @@ export default function Navigation({
               </button>
               <button
                 onClick={() => onOpenEnrollModal()}
-                className="bg-brand-coral text-white text-xs font-semibold px-6 py-3 rounded-full hover:bg-brand-coral/90 hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center space-x-1.5 shadow-md shadow-brand-coral/20"
+                className="whitespace-nowrap bg-brand-coral text-white text-xs font-semibold px-6 py-3 rounded-full hover:bg-brand-coral/90 hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center space-x-1.5 shadow-md shadow-brand-coral/20"
               >
                 <span>Get Started Now</span>
                 <ArrowRight className="w-4 h-4" />

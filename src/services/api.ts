@@ -93,6 +93,8 @@ export interface ApiUser {
   bank_name: string | null;
   bank_holder_name: string | null;
   course_upload_approved?: boolean;
+  is_distributor?: boolean;
+  package_id?: string | null;
   father_name?: string | null;
   gender?: 'male' | 'female' | 'other' | null;
   dob?: string | null;
@@ -526,6 +528,7 @@ export const api = {
     list: (params?: { status?: string; category?: string; instructor_id?: string; search?: string } | any): Promise<any[]> => {
       const p = (params && typeof params === 'object' && !('queryKey' in params)) ? params : undefined;
       const qs = new URLSearchParams();
+      qs.set('limit', '1000'); // endpoint pages at 20 by default
       if (p?.status) qs.set('status', p.status);
       if (p?.category) qs.set('category', p.category);
       if (p?.instructor_id) qs.set('instructor_id', p.instructor_id);
@@ -617,6 +620,7 @@ export const api = {
       if (params?.status) q.set('status', params.status);
       if (params?.page) q.set('page', String(params.page));
       if (params?.limit) q.set('limit', String(params.limit));
+      else if (!params?.page) q.set('limit', '1000'); // endpoint pages at 20 by default
       const qs = q.toString();
       return call<{ batches: any[]; total: number }>('GET', `/batches${qs ? '?' + qs : ''}`);
     },
@@ -1233,7 +1237,7 @@ export const api = {
       payment_transaction_id?: string; payment_screenshot_url?: string;
     }) => call<any>('POST', '/orders', data),
     pricing: (productId: string, quantity: number, referralCode?: string) =>
-      call<{ unit_price: number; quantity: number; base_price: number; discount_amount: number; final_price: number; is_distributor: boolean; referral_valid: boolean; bv_amount: number }>(
+      call<{ unit_price: number; quantity: number; base_price: number; discount_amount: number; final_price: number; is_distributor: boolean; distributor_price_applied: boolean; referral_valid: boolean; bv_amount: number }>(
         'GET', `/orders/pricing?product_id=${encodeURIComponent(productId)}&quantity=${quantity}${referralCode ? `&referral_code=${encodeURIComponent(referralCode)}` : ''}`
       ),
     myOrders: () => call<any[]>('GET', '/orders/my'),

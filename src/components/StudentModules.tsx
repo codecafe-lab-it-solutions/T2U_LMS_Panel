@@ -58,7 +58,7 @@ export default function StudentModules() {
         id: a.id,
         title: a.title,
         course: a.course.title,
-        dueDate: a.due_date?.split('T')[0] ?? '',
+        dueDate: a.due_date ?? '',
         description: a.description,
         status: (a.my_submission
           ? (a.my_submission.grade ? 'Graded' : 'Submitted')
@@ -287,7 +287,7 @@ export default function StudentModules() {
 
                 <div className="pt-2 border-t border-border/40 text-xs space-y-2">
                   <div className="flex justify-between text-[10.5px] text-muted-foreground font-mono">
-                    <span>Due Date: {as.dueDate}</span>
+                    <span>Due Date: {formatDate(as.dueDate)}</span>
                     <span>Points: {as.points}</span>
                   </div>
 
@@ -391,7 +391,7 @@ export default function StudentModules() {
           id: cert.id,
           title: cert.course.title,
           certNo: cert.certificate_no,
-          issuedAt: cert.issued_at?.split('T')[0] ?? '',
+          issuedAt: formatDate(cert.issued_at, ''),
           pdfUrl: cert.pdf_url,
         }))
       : courses
@@ -736,7 +736,7 @@ export default function StudentModules() {
                 {n.category}
               </span>
               <p className="text-xs text-foreground font-medium">{n.text}</p>
-              <span className="text-[9.5px] text-muted-foreground font-mono block">{n.date}</span>
+              <span className="text-[9.5px] text-muted-foreground font-mono block">{formatDate(n.date)}</span>
             </div>
 
             {n.unread && (
@@ -802,7 +802,7 @@ export default function StudentModules() {
               <div className="min-w-0">
                 <h4 className="text-xs font-bold text-foreground truncate">{userProfile.name}</h4>
                 <span className="text-[9.5px] font-mono text-muted-foreground uppercase block">{userProfile.role}</span>
-                <span className="text-[9px] text-muted-foreground font-sans block mt-0.5">Member since: {userProfile.memberSince}</span>
+                <span className="text-[9px] text-muted-foreground font-sans block mt-0.5">Member since: {formatDate(apiMe?.created_at ?? userProfile.memberSince)}</span>
                 <span className="text-[9px] text-violet-400 font-mono block mt-0.5">
                   {photoUploading ? 'Uploading photo…' : 'Click camera icon to change photo'}
                 </span>

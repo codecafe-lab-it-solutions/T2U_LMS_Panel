@@ -9,8 +9,13 @@ interface SEOProps {
 const DEFAULT_TITLE = 'T2U — Time to Upgrade | Learn, Upgrade & Earn Platform';
 const DEFAULT_DESC = 'Upgrade your career with India\'s all-in-one learn, upgrade, and earn platform. Live interactive cohorts, industry certificates, and automated referral rewards.';
 
-export function useSEO({ title, description, canonical }: SEOProps) {
+// Pass null when a child page sets its own metadata: parent effects run after child effects, so a
+// parent call would overwrite it.
+export function useSEO(seo: SEOProps | null) {
+  const { title, description, canonical } = seo ?? {};
+  const skip = seo === null;
   useEffect(() => {
+    if (skip) return;
     // 1. Title formatting: ensure standard 'Page Name | Brand Name'
     const fullTitle = title
       ? (title.includes('T2U') ? title : `${title} | T2U — Time to Upgrade`)

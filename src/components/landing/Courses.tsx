@@ -9,6 +9,7 @@ import {
   ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { InstructorDisplay } from '../common/InstructorDisplay';
+import { formatCourseDuration as formatDuration } from '../../utils/courseDuration';
 
 // Pick a consistent icon by category or index
 const ICONS = [GraduationCap, Briefcase, Globe, Code, Cpu, BarChart2, BookOpen];
@@ -85,13 +86,6 @@ export default function Courses({ onOpenEnrollModal, onExploreCourses }: Courses
     const container = scrollContainerRef.current;
     const scrollWidth = container.scrollWidth - container.clientWidth;
     container.scrollTo({ left: (idx / Math.max(courses.length - 1, 1)) * scrollWidth, behavior: 'smooth' });
-  };
-
-  const formatDuration = (hrs: number | null | undefined) => {
-    if (!hrs) return 'Self-paced';
-    if (hrs < 5) return `${hrs} hrs`;
-    if (hrs < 80) return `${Math.round(hrs / 3)} weeks`;
-    return `${Math.round(hrs / 20)} months`;
   };
 
   return (

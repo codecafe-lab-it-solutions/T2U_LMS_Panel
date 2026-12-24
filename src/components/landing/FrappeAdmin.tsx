@@ -51,7 +51,7 @@ export default function FrappeAdmin() {
             One dashboard. Total control.
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-muted-tan mt-4 leading-relaxed">
-            T2U's Strong technology system that powers the platform is proudly powered by the robust, Built for people who create technology **A powerful, trusted software platform** — Proven to work well in real situations, completely customizable, and engineered from the ground up for high-scale enterprise operations.
+            T2U runs on a powerful, trusted software platform — proven in real situations, completely customizable, and engineered from the ground up for high-scale enterprise operations.
           </p>
         </div>
 

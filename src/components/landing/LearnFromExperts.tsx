@@ -45,9 +45,10 @@ const CATEGORIES = [
 
 interface LearnFromExpertsProps {
   onOpenEnrollModal?: () => void;
+  onJoinAsMentor?: () => void;
 }
 
-export default function LearnFromExperts({ onOpenEnrollModal }: LearnFromExpertsProps) {
+export default function LearnFromExperts({ onOpenEnrollModal, onJoinAsMentor }: LearnFromExpertsProps) {
   const [selectedCategory, setSelectedCategory] = useState('All Mentors');
   const [activeModalExpert, setActiveModalExpert] = useState<IndustryExpert | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -328,12 +329,13 @@ export default function LearnFromExperts({ onOpenEnrollModal }: LearnFromExperts
                 Enroll With Mentorship
               </button>
             )}
-            <a
-              href="#apply-instructor"
+            <button
+              type="button"
+              onClick={onJoinAsMentor}
               className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 border border-white/15 font-semibold text-sm transition-colors text-center"
             >
               Join As Mentor
-            </a>
+            </button>
           </div>
         </div>
       </div>

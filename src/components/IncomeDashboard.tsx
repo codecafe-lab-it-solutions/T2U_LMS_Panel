@@ -181,7 +181,7 @@ export default function IncomeDashboard() {
   // Build chart data from API commissions when available
   const apiChartData = authToken && apiCommissions
     ? apiCommissions.slice(-30).map((c: any) => ({
-        date: new Date(c.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+        date: formatDate(c.created_at),
         earnings: parseFloat(c.amount),
         referrals: 0,
       }))

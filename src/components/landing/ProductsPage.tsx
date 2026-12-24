@@ -130,7 +130,7 @@ export default function ProductsPage({ onBackToHome, onOpenOrderModal }: Product
             T2U Product Store
           </h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto">
-            Explore quality products configured directly from our database.
+            Study kits, stationery, and learning tools for T2U learners.
           </p>
         </motion.div>
 
@@ -186,7 +186,7 @@ export default function ProductsPage({ onBackToHome, onOpenOrderModal }: Product
           <div className="text-center py-20 bg-white/5 rounded-3xl border border-white/10 max-w-md mx-auto p-8 space-y-3">
             <Package className="w-12 h-12 mx-auto text-white/30" />
             <p className="text-white/70 text-base font-bold">
-              {products.length === 0 ? 'No products configured in database yet.' : 'No products match your search or filter options.'}
+              {products.length === 0 ? 'No products are available right now. Check back soon.' : 'No products match your search or filter options.'}
             </p>
             {searchTerm || selectedCategory !== 'All Products' ? (
               <button

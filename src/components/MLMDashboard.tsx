@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAppStore } from '../store/useAppStore';
 import { api, getMediaUrl } from '../services/api';
+import { formatDate } from '../utils/date';
 import {
   Users, Wallet, ArrowUpRight, GitCommit, Link,
   Copy, CheckCircle2, TrendingUp, ChevronRight,
@@ -317,7 +318,7 @@ export default function MLMDashboard() {
                   <img src={m.avatar} alt={m.name} className="w-9 h-9 rounded-full object-cover ring-2 ring-border shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold text-foreground truncate">{m.name}</p>
-                    <p className="text-[9px] text-muted-foreground">{m.role} · {m.joinDate}</p>
+                    <p className="text-[9px] text-muted-foreground">{m.role} · {formatDate(m.joinDate)}</p>
                     <p className="text-[9.5px] font-bold text-emerald-500">₹{m.commissionEarned.toFixed(2)} earned</p>
                   </div>
                   <span className={`text-[9px] font-black px-2 py-1 rounded-full shrink-0 ${m.status === 'IN' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-muted text-muted-foreground'}`}>

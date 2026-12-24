@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getStoredToken, getMediaUrl } from '../../services/api';
 import { useEmployeePermission } from '../../hooks/useEmployeePermission';
-import { Search, UserCheck, UserX, Plus, Pencil, X, UploadCloud, ShieldOff, RotateCcw, Calendar } from 'lucide-react';
+import { Search, UserCheck, UserX, Plus, Pencil, X, UploadCloud, ShieldOff, RotateCcw } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useFilterParams } from '../../hooks/useFilterParams';
 import { Card, CardContent } from '@/components/ui/card';
@@ -258,8 +258,7 @@ export default function AdminUsers() {
 
         {/* Date Joined Range */}
         <div className="flex items-center gap-1 bg-muted/20 border border-border rounded-lg px-2 h-8 text-xs">
-          <Calendar className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-          <input
+          <Input
             type="date"
             title="Joined From Date"
             value={fromDate}
@@ -269,10 +268,10 @@ export default function AdminUsers() {
               setPage(1);
               updateFilters({ from: val, page: 1 });
             }}
-            className="bg-transparent text-[11px] text-foreground focus:outline-none"
+            className="h-6 w-28 border-0 bg-transparent p-0 text-[11px]"
           />
           <span className="text-muted-foreground text-[10px]">to</span>
-          <input
+          <Input
             type="date"
             title="Joined To Date"
             value={toDate}
@@ -282,7 +281,7 @@ export default function AdminUsers() {
               setPage(1);
               updateFilters({ to: val, page: 1 });
             }}
-            className="bg-transparent text-[11px] text-foreground focus:outline-none"
+            className="h-6 w-28 border-0 bg-transparent p-0 text-[11px]"
           />
         </div>
 
