@@ -69,6 +69,7 @@ export default function StudentCourseView({
     onMutate: (lessonId) => setMarkingId(lessonId),
     onSuccess: (_, lessonId) => {
       qc.invalidateQueries({ queryKey: ['enrolled-courses'] });
+      qc.invalidateQueries({ queryKey: ['my-certificates'] });
       // Optimistically mark as complete and move to next
       lessonProgressMap.set(lessonId, true);
       const cur = allLessons.find(l => l.lesson.id === lessonId);

@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '../utils/date';
+import { buildEarningsChart } from '../utils/earningsChart';
 
 export default function IncomeDashboard() {
   const {
@@ -180,11 +181,7 @@ export default function IncomeDashboard() {
 
   // Build chart data from API commissions when available
   const apiChartData = authToken && apiCommissions
-    ? apiCommissions.slice(-30).map((c: any) => ({
-        date: formatDate(c.created_at),
-        earnings: parseFloat(c.amount),
-        referrals: 0,
-      }))
+    ? buildEarningsChart(apiCommissions, chartRange)
     : null;
 
   // ── Effective earning values: real API > store fallback ───────────────────
@@ -297,12 +294,11 @@ export default function IncomeDashboard() {
     // Status filter
     if (statusFilter !== 'all' && tx.status !== statusFilter) return false;
     
-    // Month/Year split (tx.date format: YYYY-MM-DD)
-    const dateParts = tx.date.split('-');
+    // Month/Year split (DD/MM/YYYY)
+    const dateParts = formatDate(tx.date).split('/');
     if (dateParts.length === 3) {
-      const year = dateParts[0];
-      const month = dateParts[1];
-      
+      const [, month, year] = dateParts;
+
       if (yearFilter !== 'all' && year !== yearFilter) return false;
       if (monthFilter !== 'all' && month !== monthFilter) return false;
     }
@@ -521,6 +517,8 @@ export default function IncomeDashboard() {
         <CardContent>
           {chartLoading && !apiChartData ? (
             <ChartSkeleton />
+          ) : apiChartData?.length === 0 ? (
+            <p className="h-64 flex items-center justify-center text-xs text-muted-foreground">No earnings in this period.</p>
           ) : (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -1192,6 +1190,8 @@ export default function IncomeDashboard() {
         <CardContent>
           {chartLoading && !apiChartData ? (
             <ChartSkeleton />
+          ) : apiChartData?.length === 0 ? (
+            <p className="h-64 flex items-center justify-center text-xs text-muted-foreground">No earnings in this period.</p>
           ) : (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
