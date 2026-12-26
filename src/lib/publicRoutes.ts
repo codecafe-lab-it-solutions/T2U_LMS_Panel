@@ -24,6 +24,9 @@ export const NAVIGATE_EVENT = 't2u:navigate';
 // sign-in and opens that bundle's payment dialog.
 export const PENDING_BUNDLE_KEY = 't2u-pending-bundle';
 
+// Same for "Buy Now" on a product: the shop reads the product id and opens its order form.
+export const PENDING_PRODUCT_KEY = 't2u-pending-product';
+
 // Shared links look like /products?ref=CODE. In-site navigation drops the query string, so the code
 // is kept in localStorage; the signup form, lead forms and the student shop all read it from there.
 const REFERRAL_KEY = 't2u_ref_code';

@@ -155,8 +155,6 @@ router.get('/', authenticate, requirePermission('admin-orders', 'view'), async (
       where.OR = [
         { shipping_name: { contains: search.trim(), mode: 'insensitive' } },
         { shipping_phone: { contains: search.trim(), mode: 'insensitive' } },
-        { tracking_number: { contains: search.trim(), mode: 'insensitive' } },
-        { courier_name: { contains: search.trim(), mode: 'insensitive' } },
         { user: { full_name: { contains: search.trim(), mode: 'insensitive' } } },
         { user: { email: { contains: search.trim(), mode: 'insensitive' } } },
         { product: { name: { contains: search.trim(), mode: 'insensitive' } } },

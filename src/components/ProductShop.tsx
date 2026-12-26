@@ -16,6 +16,7 @@ import PaymentMethodPicker from './PaymentMethodPicker';
 import { buildWhatsAppLink } from '../utils/whatsapp';
 import FullscreenPdfViewer from './FullscreenPdfViewer';
 import { formatDate } from '../utils/date';
+import { getReferralCode, PENDING_PRODUCT_KEY } from '../lib/publicRoutes';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function stockBadge(qty: number) {
@@ -84,7 +85,7 @@ export default function ProductShop() {
     enabled: isLoggedIn,
   });
 
-  const { data: me } = useQuery({
+  const { data: me, isFetched: meFetched } = useQuery({
     queryKey: ['me-profile-autofill'],
     queryFn: () => api.auth.me(),
     enabled: isLoggedIn,
@@ -94,14 +95,20 @@ export default function ProductShop() {
   const isDistributor = !!(me?.is_distributor || me?.package_id);
   const myReferralCode = me?.referral_code || '';
 
-  // Auto-fill referral code from URL query param if present
+  // "Buy Now" on the public site lands here after sign-in: open that product's order form.
+  // Waits for the profile so name, phone and address are filled in.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search || window.location.hash.split('?')[1] || '');
-    const ref = params.get('ref') || localStorage.getItem('t2u_ref_code');
-    if (ref && !referralCode) {
-      setReferralCode(ref.toUpperCase());
-    }
-  }, []);
+    if (!meFetched || products.length === 0) return;
+    let id: string | null = null;
+    try {
+      id = sessionStorage.getItem(PENDING_PRODUCT_KEY);
+      sessionStorage.removeItem(PENDING_PRODUCT_KEY);
+    } catch { /* ignore */ }
+    const product = id && products.find((p: any) => p.id === id);
+    if (!product) return;
+    if (Number(product.stock_quantity) > 0) openOrder(product);
+    else setDetailProduct(product);
+  }, [meFetched, products]);
 
   function copyReferralLink(productId?: string) {
     if (!myReferralCode) return;
@@ -180,7 +187,8 @@ export default function ProductShop() {
     });
     setOrderSuccess(false);
     setOrderError('');
-    setReferralCode('');
+    const ref = getReferralCode();
+    setReferralCode(ref === myReferralCode ? '' : ref); // own code gives no discount
     setTxnId('');
     setScreenshotFile(null);
     setScreenshotUrl('');
@@ -462,6 +470,14 @@ export default function ProductShop() {
                           )}
                         </div>
                       </div>
+                      <Button
+                        disabled={Number(p.stock_quantity) <= 0}
+                        onClick={e => { e.stopPropagation(); openOrder(p); }}
+                        className="w-full h-8 text-xs bg-violet-600 hover:bg-violet-700 text-white font-bold"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5 mr-1.5" />
+                        {Number(p.stock_quantity) > 0 ? 'Order Now' : 'Out of Stock'}
+                      </Button>
                     </CardContent>
                   </Card>
                 );
