@@ -3,7 +3,7 @@ import RewardsMilestones from './RewardsMilestones';
 import BVLedger from './BVLedger';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppStore } from '../store/useAppStore';
-import { api, getMediaUrl } from '../services/api';
+import { api, getMediaUrl, type ApiCertificate } from '../services/api';
 import { validateProfilePhoto, PROFILE_PHOTO_ACCEPT, PROFILE_PHOTO_HINT } from '../lib/profilePhoto';
 import {
   FileText, Award, Sparkles, Link, Users, Bell, Settings,
@@ -15,7 +15,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { formatDate } from '../utils/date';
+import { PaginationFooter } from '@/components/ui/pagination-footer';
+import { formatDate, formatDateTime } from '../utils/date';
 
 export default function StudentModules() {
   const {
@@ -23,11 +24,8 @@ export default function StudentModules() {
     setActiveTab,
     assignments: storeAssignments,
     teamMembers,
-    notificationsList,
-    markNotificationRead,
     userProfile,
     updateUserProfile,
-    courses,
     withdrawalRequests,
     authToken,
   } = useAppStore();
@@ -44,11 +42,37 @@ export default function StudentModules() {
   });
 
   // Real API: certificates
-  const { data: apiCertificates } = useQuery({
+  const { data: certificates = [], isLoading: certsLoading, isError: certsError } = useQuery({
     queryKey: ['my-certificates', authToken],
     queryFn: () => api.certificates.my(),
     enabled: !!authToken,
     staleTime: 60_000,
+  });
+
+  const downloadCertificate = useMutation({
+    mutationFn: async (cert: ApiCertificate) => {
+      // Lazy-loaded: jsPDF is heavy and only needed on download.
+      const { downloadCertificatePdf } = await import('../utils/certificatePdf');
+      await downloadCertificatePdf({
+        certificateNo: cert.certificate_no,
+        studentName: cert.student.full_name,
+        courseTitle: cert.course.title,
+        issuedAt: cert.issued_at,
+        verifyUrl: `${window.location.origin}/verify/${cert.certificate_no}`,
+      });
+    },
+    onError: () => alert('Could not create the PDF. Please try again.'),
+  });
+
+  const [notifPage, setNotifPage] = useState(1);
+  const { data: notifData, isLoading: notifLoading, isError: notifError } = useQuery({
+    queryKey: ['notifications', authToken, notifPage],
+    queryFn: () => api.notifications.list(false, notifPage),
+    enabled: !!authToken && activeTab === 'notifications',
+  });
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) => api.notifications.markRead(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
 
@@ -385,19 +409,6 @@ export default function StudentModules() {
   // VIEW: CERTIFICATES (`certificates`)
   // ==========================================
   const renderCertificates = () => {
-    // Real API certs when logged in via backend; fallback to courses at 100% progress
-    const certList = authToken && apiCertificates
-      ? apiCertificates.map(cert => ({
-          id: cert.id,
-          title: cert.course.title,
-          certNo: cert.certificate_no,
-          issuedAt: formatDate(cert.issued_at, ''),
-          pdfUrl: cert.pdf_url,
-        }))
-      : courses
-          .filter(c => c.progress === 100)
-          .map(c => ({ id: c.id, title: c.title, certNo: `T2U-CERT-${c.id}`, issuedAt: '', pdfUrl: null }));
-
     return (
       <div className="space-y-6">
         <Card className="border border-border bg-card shadow-sm">
@@ -407,52 +418,46 @@ export default function StudentModules() {
               LMS verified Certificates
             </CardTitle>
             <CardDescription className="text-xs">
-              Complete courses, clear corresponding quizzes, and retrieve your credentials.
+              Complete every lesson in a course to get its certificate.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="p-6">
-            {certList.length === 0 ? (
+            {certsLoading || certsError ? (
+              <p className="p-12 text-center text-xs text-muted-foreground">
+                {certsLoading ? 'Loading certificates…' : 'Could not load certificates. Please try again.'}
+              </p>
+            ) : certificates.length === 0 ? (
               <div className="p-12 text-center space-y-3 select-none">
                 <AwardIcon className="w-12 h-12 text-muted-foreground/30 mx-auto" />
                 <h4 className="text-xs font-bold text-foreground uppercase">No Certificates Unlocked Yet</h4>
                 <p className="text-xs text-muted-foreground font-sans max-w-sm mx-auto">
-                  Certificates are generated once a course reaches 100% progress. Open courses to solve checking quizzes.
+                  Certificates are generated once a course reaches 100% progress.
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {certList.map((cert) => (
+                {certificates.map((cert) => (
                   <div key={cert.id} className="p-4 rounded-xl border border-border bg-muted/10 space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
                         <Award className="w-5 h-5 text-emerald-500" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-foreground truncate">{cert.title}</h4>
+                        <h4 className="text-xs font-bold text-foreground truncate">{cert.course.title}</h4>
                         <span className="text-[9px] font-mono text-muted-foreground block uppercase">Verified via T2U LMS</span>
-                        {cert.issuedAt && <span className="text-[9px] text-muted-foreground font-mono block">Issued: {cert.issuedAt}</span>}
+                        <span className="text-[9px] text-muted-foreground font-mono block">Issued: {formatDate(cert.issued_at)}</span>
                       </div>
                     </div>
                     <div className="pt-2 border-t border-border/40 flex justify-between items-center text-xs">
-                      <span className="text-[10px] text-muted-foreground font-mono">ID: {cert.certNo}</span>
-                      {cert.pdfUrl ? (
-                        <a
-                          href={cert.pdfUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[10px] h-7 px-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded flex items-center"
-                        >
-                          Download PDF
-                        </a>
-                      ) : (
-                        <Button
-                          onClick={() => alert(`Certificate for ${cert.title} will be available for download once processed.`)}
-                          className="text-[10px] h-7 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3"
-                        >
-                          Download PDF
-                        </Button>
-                      )}
+                      <span className="text-[10px] text-muted-foreground font-mono">ID: {cert.certificate_no}</span>
+                      <Button
+                        onClick={() => downloadCertificate.mutate(cert)}
+                        disabled={downloadCertificate.isPending}
+                        className="text-[10px] h-7 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3"
+                      >
+                        {downloadCertificate.isPending && downloadCertificate.variables?.id === cert.id ? 'Preparing…' : 'Download PDF'}
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -722,26 +727,34 @@ export default function StudentModules() {
       </CardHeader>
       
       <CardContent className="p-4 space-y-2.5">
-        {notificationsList.map((n) => (
+        {notifLoading ? (
+          <Loader2 className="w-5 h-5 mx-auto my-6 animate-spin text-muted-foreground" />
+        ) : notifError ? (
+          <p className="text-xs text-rose-500 text-center py-6">Could not load notifications. Please try again.</p>
+        ) : !notifData?.notifications.length ? (
+          <p className="text-xs text-muted-foreground text-center py-6">No notifications yet.</p>
+        ) : notifData.notifications.map((n) => (
           <div 
             key={n.id} 
             className={`p-3.5 rounded-xl border flex justify-between items-start gap-4 transition-all ${
-              n.unread 
+              !n.is_read 
                 ? 'bg-primary/5 border-primary/20 shadow-xs' 
                 : 'bg-muted/10 border-border opacity-70'
             }`}
           >
             <div className="space-y-1 min-w-0">
               <span className="text-[9px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md uppercase font-mono">
-                {n.category}
+                {n.type.replace(/_/g, ' ')}
               </span>
-              <p className="text-xs text-foreground font-medium">{n.text}</p>
-              <span className="text-[9.5px] text-muted-foreground font-mono block">{formatDate(n.date)}</span>
+              <p className="text-xs text-foreground font-bold">{n.title}</p>
+              <p className="text-xs text-muted-foreground">{n.body}</p>
+              <span className="text-[9.5px] text-muted-foreground font-mono block">{formatDateTime(n.created_at)}</span>
             </div>
 
-            {n.unread && (
+            {!n.is_read && (
               <Button
-                onClick={() => markNotificationRead(n.id)}
+                onClick={() => markReadMutation.mutate(n.id)}
+                disabled={markReadMutation.isPending}
                 variant="outline"
                 className="text-[9.5px] font-bold h-7 border-border px-3 shrink-0"
               >
@@ -751,6 +764,7 @@ export default function StudentModules() {
           </div>
         ))}
       </CardContent>
+      <PaginationFooter page={notifPage} totalPages={Math.ceil((notifData?.total ?? 0) / 30)} total={notifData?.total ?? 0} onPageChange={setNotifPage} label="notifications" />
     </Card>
   );
 

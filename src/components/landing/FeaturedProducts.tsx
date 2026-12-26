@@ -10,10 +10,10 @@ import { SHOW_PRODUCTS } from '../../constants/featureFlags';
 
 interface FeaturedProductsProps {
   onNavigateToProducts: () => void;
-  onOpenOrderModal: (productTitle: string) => void;
+  onOrder: (productId: string) => void;
 }
 
-export default function FeaturedProducts({ onNavigateToProducts, onOpenOrderModal }: FeaturedProductsProps) {
+export default function FeaturedProducts({ onNavigateToProducts, onOrder }: FeaturedProductsProps) {
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
 
   const { data: cmsProducts = [], isLoading } = useQuery<any[]>({
@@ -113,7 +113,7 @@ export default function FeaturedProducts({ onNavigateToProducts, onOpenOrderModa
                   </div>
 
                   {/* Pricing row */}
-                  <div className="pt-2 border-t border-white/5 flex items-baseline justify-between">
+                  <div className="pt-2 border-t border-white/5 space-y-3">
                     <div>
                       <div className="flex items-baseline gap-2">
                         <span className="text-xl font-black text-white font-mono">
@@ -132,11 +132,10 @@ export default function FeaturedProducts({ onNavigateToProducts, onOpenOrderModa
 
                     <button
                       type="button"
-                      onClick={() => onOpenOrderModal(prod.name)}
-                      className="p-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/30 transition-all hover:scale-105"
-                      title="Order Now"
+                      onClick={() => onOrder(prod.id)}
+                      className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-violet-600/30 transition-colors"
                     >
-                      <ShoppingBag className="w-4 h-4" />
+                      <ShoppingBag className="w-4 h-4" /> Buy Now
                     </button>
                   </div>
                 </div>

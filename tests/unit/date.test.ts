@@ -53,3 +53,8 @@ test('parseDateInput reads DD/MM/YYYY and rejects partial or impossible dates', 
   assert.equal(parseDateInput('29/02/2024'), '2024-02-29');
   for (const bad of ['', '05/06/20', '31/02/2026', '06/15/2026', 'abc']) assert.equal(parseDateInput(bad), '');
 });
+
+test('formatDate leaves an already formatted date alone instead of swapping day and month', () => {
+  assert.equal(formatDate('06/10/2026'), '06/10/2026');
+  assert.equal(formatDate(formatDate('2026-10-06')), '06/10/2026');
+});

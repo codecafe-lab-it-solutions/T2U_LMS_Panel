@@ -193,6 +193,7 @@ export interface ApiCertificate {
   issued_at: string;
   pdf_url: string | null;
   course: { title: string; thumbnail_url: string | null; category: string };
+  student: { full_name: string };
 }
 
 export interface ApiKyc {
@@ -697,6 +698,9 @@ export const api = {
   },
   certificates: {
     my: () => call<ApiCertificate[]>('GET', '/certificates/my'),
+    verify: (certificateNo: string) =>
+      call<{ valid: boolean; certificate_no?: string; student_name?: string; course_title?: string; issued_at?: string }>(
+        'GET', `/certificates/verify/${encodeURIComponent(certificateNo)}`),
   },
   kyc: {
     me: () => call<any>('GET', '/kyc/me'),
@@ -758,7 +762,7 @@ export const api = {
   mlm: {
     tree: (userId?: string) => call<ApiMlmNode>('GET', userId ? `/mlm/tree?user_id=${userId}` : '/mlm/tree'),
     commissions: (userId?: string) =>
-      call<{ commissions: ApiCommission[]; total: number }>('GET', userId ? `/mlm/commissions?user_id=${userId}` : '/mlm/commissions')
+      call<{ commissions: ApiCommission[]; total: number }>('GET', `/mlm/commissions?limit=1000${userId ? `&user_id=${userId}` : ''}`) // endpoint pages at 100 by default
         .then(r => r.commissions ?? (r as any)),
     networkList: (page?: number, limit?: number) =>
       call<{ users: any[]; total: number; summary: { active_count: number; total_bv: number } }>(
@@ -866,8 +870,8 @@ export const api = {
     update: (id: string, data: Partial<ApiPackage>) => call<ApiPackage>('PATCH', `/packages/${id}`, data),
   },
   notifications: {
-    list: (unread?: boolean) =>
-      call<{ notifications: ApiNotification[]; total: number; unread_count: number }>('GET', unread ? '/notifications?unread=1' : '/notifications'),
+    list: (unread?: boolean, page = 1) =>
+      call<{ notifications: ApiNotification[]; total: number; unread_count: number }>('GET', `/notifications?page=${page}${unread ? '&unread=1' : ''}`),
     markRead: (id: string) => call<{ success: boolean }>('PATCH', `/notifications/${id}/read`),
     markAllRead: () => call<{ success: boolean }>('PATCH', '/notifications/read-all'),
   },

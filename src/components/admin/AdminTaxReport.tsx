@@ -50,7 +50,7 @@ function DateFilter({
         )}
         <p className="text-[10px] text-muted-foreground self-end pb-1">
           {from || to
-            ? `Filtered${from ? ` from ${from}` : ''}${to ? ` to ${to}` : ''}`
+            ? `Filtered${from ? ` from ${formatDate(from)}` : ''}${to ? ` to ${formatDate(to)}` : ''}`
             : 'Showing all records'}
         </p>
       </CardContent>

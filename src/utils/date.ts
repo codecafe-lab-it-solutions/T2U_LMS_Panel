@@ -8,6 +8,8 @@ export function formatDate(val: string | number | Date | null | undefined, fallb
 
   if (typeof val === 'string') {
     const trimmed = val.trim();
+    // Already DD/MM/YYYY: Date() would read it as MM/DD/YYYY and swap day and month.
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) return trimmed;
     // Fast path for YYYY-MM-DD to avoid timezone shifting
     const matchYMD = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(trimmed);
     if (matchYMD && !trimmed.includes('T')) {

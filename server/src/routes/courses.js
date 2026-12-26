@@ -7,6 +7,7 @@ const { computeCoursePricing, creditPurchaseBv, splitInclusiveGst } = require('.
 const { getEmployeePermissionMap } = require('../lib/employeePermissions');
 const { creditInstructorCommission } = require('../lib/instructorCommission');
 const { creditCourseReferralIncome } = require('../lib/courseReferralIncome');
+const { issueCertificates } = require('../lib/certificates');
 const { courseOwnedByInstructorWhere, isCourseInstructor } = require('../lib/courseInstructors');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -254,6 +255,8 @@ router.get('/', optionalAuth, async (req, res) => {
 // GET /api/courses/enrolled — Student: own enrolled courses with progress
 router.get('/enrolled', authenticate, async (req, res) => {
   try {
+    // Catches up students who finished before completion was recorded.
+    await issueCertificates(req.user.id);
     const enrollments = await prisma.enrollment.findMany({
       where: { student_id: req.user.id },
       include: {
@@ -942,6 +945,10 @@ router.post('/:id/lessons/:lessonId/complete', authenticate, async (req, res) =>
     });
     if (!enrollment) return res.status(403).json({ error: 'Not enrolled or enrollment not approved' });
 
+    const lessons = await prisma.lesson.findMany({ where: { module: { course_id: req.params.id } }, select: { id: true } });
+    const lessonIds = lessons.map(l => l.id);
+    if (!lessonIds.includes(req.params.lessonId)) return res.status(404).json({ error: 'Lesson not found in this course' });
+
     const progress = await prisma.lessonProgress.upsert({
       where: { student_id_lesson_id: { student_id: req.user.id, lesson_id: req.params.lessonId } },
       create: { student_id: req.user.id, lesson_id: req.params.lessonId, enrollment_id: enrollment.id, completed: true, completed_at: new Date() },
@@ -949,13 +956,11 @@ router.post('/:id/lessons/:lessonId/complete', authenticate, async (req, res) =>
     });
 
     // Recompute completion %
-    const course = await prisma.course.findUnique({
-      where: { id: req.params.id },
-      include: { modules: { include: { lessons: { select: { id: true } } } } },
+    const completedCount = await prisma.lessonProgress.count({
+      where: { student_id: req.user.id, completed: true, lesson_id: { in: lessonIds } },
     });
-    const totalLessons = course.modules.flatMap(m => m.lessons).length;
-    const completedCount = await prisma.lessonProgress.count({ where: { enrollment_id: enrollment.id, completed: true } });
-    const completion_percentage = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+    const completion_percentage = Math.round((completedCount / lessonIds.length) * 100);
+    if (completedCount === lessonIds.length) await issueCertificates(req.user.id);
 
     res.json({ success: true, progress, completion_percentage });
   } catch (err) {

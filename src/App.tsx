@@ -35,6 +35,7 @@ import BottomNav from './components/BottomNav';
 import HomeDashboard from './components/HomeDashboard';
 
 const PublicSite        = lazy(() => import('./components/PublicSite'));
+const VerifyCertificatePage = lazy(() => import('./components/VerifyCertificatePage'));
 const LearningSection   = lazy(() => import('./components/LearningSection'));
 const KYCVerification   = lazy(() => import('./components/KYCVerification'));
 const GenealogyTree     = lazy(() => import('./components/GenealogyTree'));
@@ -327,6 +328,16 @@ function MainLayoutContent() {
         return <HomeDashboard />;
     }
   };
+
+  // QR code on a certificate: same page whether or not the visitor is logged in
+  const verifyNo = window.location.pathname.match(/^\/verify\/([^/]+)/)?.[1];
+  if (verifyNo) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <VerifyCertificatePage certificateNo={verifyNo} />
+      </Suspense>
+    );
+  }
 
   // If the user is not authenticated, show the Public Landing Site
   if (!isAuthenticated) {

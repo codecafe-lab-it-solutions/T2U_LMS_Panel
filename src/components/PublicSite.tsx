@@ -26,7 +26,7 @@ import LoginPage from './LoginPage';
 import CoursePage from './landing/CoursePage';
 import NotFoundPage from './landing/NotFoundPage';
 import { BundlesPage, BundlePage } from './landing/BundlePages';
-import { parsePublicPath, NAVIGATE_EVENT, PENDING_BUNDLE_KEY, navigatePublic, getReferralCode, type PublicRoute } from '../lib/publicRoutes';
+import { parsePublicPath, NAVIGATE_EVENT, PENDING_BUNDLE_KEY, PENDING_PRODUCT_KEY, navigatePublic, getReferralCode, type PublicRoute } from '../lib/publicRoutes';
 import { SHOW_PRODUCTS } from '../constants/featureFlags';
 import { useSEO } from '../hooks/useSEO';
 
@@ -151,11 +151,9 @@ export default function PublicSite() {
     };
   }, []);
 
-  // Business / product modals
+  // Business enquiry modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isInstructorFormOpen, setIsInstructorFormOpen] = useState(false);
-  const [modalType, setModalType] = useState<'business' | 'product'>('business');
-  const [selectedProductTitle, setSelectedProductTitle] = useState<string | undefined>(undefined);
 
   // Lead form
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
@@ -198,15 +196,15 @@ export default function PublicSite() {
   };
 
   const handleOpenBusinessModal = () => {
-    setModalType('business');
-    setSelectedProductTitle(undefined);
     setIsModalOpen(true);
   };
 
-  const handleOpenProductModal = (productTitle: string) => {
-    setModalType('product');
-    setSelectedProductTitle(productTitle);
-    setIsModalOpen(true);
+  // Orders need an account (delivery status, invoice), so sign in first; the shop then opens
+  // the order form for this product.
+  const handleOrderProduct = (productId: string) => {
+    try { sessionStorage.setItem(PENDING_PRODUCT_KEY, productId); } catch { /* ignore */ }
+    navigate('login');
+    window.location.replace('#/student-products');
   };
 
   // ── Full-screen Login page ─────────────────────────────────────────────────
@@ -224,8 +222,6 @@ export default function PublicSite() {
       <Modals
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        type={modalType}
-        productTitle={selectedProductTitle}
       />
     </>
   );
@@ -286,7 +282,7 @@ export default function PublicSite() {
             <CardsStack />
             <FeaturedProducts
               onNavigateToProducts={() => navigate('products')}
-              onOpenOrderModal={handleOpenProductModal}
+              onOrder={handleOrderProduct}
             />
             <LearnFromExperts onOpenEnrollModal={handleOpenEnrollModal} onJoinAsMentor={handleOpenInstructorModal} />
             <IncomeSection />
@@ -310,7 +306,7 @@ export default function PublicSite() {
           SHOW_PRODUCTS ? (
             <ProductsPage
               onBackToHome={() => navigate('home')}
-              onOpenOrderModal={handleOpenProductModal}
+              onOrder={handleOrderProduct}
             />
           ) : (
             <ExploreAllCourses

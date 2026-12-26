@@ -4,6 +4,7 @@ import {
   Building, Hash, Package, CreditCard, Image, Tag,
   CheckSquare, Loader, CheckCircle, AlertCircle,
 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 /* ─── Site theme tokens ─────────────────
    bg:       #0d0b18   page background
@@ -375,12 +376,11 @@ export default function EnrollPage() {
               </FormField>
 
               <FormField label="Date of Birth" icon={<Calendar className="w-3.5 h-3.5" />}>
-                <input
+                <Input
                   type="date"
                   value={dob}
                   onChange={e => setDob(e.target.value)}
                   className={inputCls}
-                  style={{ colorScheme: 'dark' }}
                 />
               </FormField>
 

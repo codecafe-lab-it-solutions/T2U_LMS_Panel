@@ -36,10 +36,10 @@ interface ProductItem {
 
 interface ProductsPageProps {
   onBackToHome: () => void;
-  onOpenOrderModal: (productTitle: string) => void;
+  onOrder: (productId: string) => void;
 }
 
-export default function ProductsPage({ onBackToHome, onOpenOrderModal }: ProductsPageProps) {
+export default function ProductsPage({ onBackToHome, onOrder }: ProductsPageProps) {
   const [selectedCategory, setSelectedCategory] = useState('All Products');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
@@ -312,7 +312,7 @@ export default function ProductsPage({ onBackToHome, onOpenOrderModal }: Product
                       ) : (
                         <button
                           type="button"
-                          onClick={(e) => { e.stopPropagation(); onOpenOrderModal(prod.title); }}
+                          onClick={(e) => { e.stopPropagation(); onOrder(prod.id); }}
                           className="rounded-full bg-[#f97316] py-2 text-[10px] sm:text-[11px] font-bold text-white transition hover:bg-[#ea580c] cursor-pointer text-center"
                         >
                           Buy Now
@@ -517,7 +517,7 @@ export default function ProductsPage({ onBackToHome, onOpenOrderModal }: Product
                       type="button"
                       onClick={() => {
                         setSelectedProduct(null);
-                        onOpenOrderModal(selectedProduct.title);
+                        onOrder(selectedProduct.id);
                       }}
                       className="flex-1 sm:flex-initial bg-brand-coral hover:bg-brand-coral/95 text-white font-bold py-2.5 px-8 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-xl shadow-brand-coral/15 cursor-pointer"
                     >
