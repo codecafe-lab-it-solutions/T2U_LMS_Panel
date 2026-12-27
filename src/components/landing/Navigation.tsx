@@ -32,6 +32,7 @@ export default function Navigation({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCoursesOpen, setIsCoursesOpen] = useState(false);
+  const [isMobileCoursesOpen, setIsMobileCoursesOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -74,11 +75,11 @@ export default function Navigation({
             {/* Logo → Home */}
             <a
               href="/"
-              className="flex items-center cursor-pointer transition-opacity hover:opacity-90"
+              className="flex items-center shrink-0 cursor-pointer transition-opacity hover:opacity-90"
               onClick={(e) => { e.preventDefault(); onNavigateToHome(); }}
               aria-label="T2U Homepage"
             >
-              <Logo size="md" />
+              <Logo size="md" className="!w-[140px] sm:!w-[200px] lg:!w-[240px] !h-10 sm:!h-14 lg:!h-20" />
             </a>
 
             {/* Desktop Nav — 4 links: Home · Courses (dropdown) · About · Products */}
@@ -193,15 +194,25 @@ export default function Navigation({
               </button>
             </div>
 
-            {/* Mobile hamburger */}
-            <button
-              type="button"
-              aria-label="Open menu"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-white hover:bg-white/10 rounded-full transition-colors"
-            >
-              <Menu className="w-6 h-6" />
-            </button>
+            {/* Mobile actions: Login + hamburger */}
+            <div className="flex lg:hidden items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onLoginClick}
+                className="flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-coral hover:bg-brand-coral/90 px-3.5 py-2 rounded-full transition-colors whitespace-nowrap shadow-sm shadow-brand-coral/20"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Login</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Open menu"
+                onClick={() => setIsMobileMenuOpen(true)}
+                className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -226,56 +237,68 @@ export default function Navigation({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 w-80 max-w-full bg-[#0b0118] z-50 shadow-2xl p-6 flex flex-col justify-between border-l border-violet-900/40"
+              className="fixed top-0 right-0 h-[100dvh] w-80 max-w-full bg-[#0b0118] z-50 shadow-2xl flex flex-col border-l border-violet-900/40"
             >
-              <div>
-                {/* Drawer header */}
-                <div className="flex items-center justify-between mb-8 border-b border-violet-900/30 pb-4">
-                  <a
-                    href="/"
-                    className="cursor-pointer inline-block transition-opacity hover:opacity-90"
-                    onClick={(e) => { e.preventDefault(); closeMobile(); onNavigateToHome(); }}
-                    aria-label="T2U Homepage"
-                  >
-                    <Logo size="sm" />
-                  </a>
-                  <button type="button" aria-label="Close menu" onClick={closeMobile} className="p-1.5 hover:bg-white/10 rounded-full text-white transition-colors cursor-pointer">
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
+              {/* Drawer header */}
+              <div className="shrink-0 flex items-center justify-between px-6 pt-5 pb-4 border-b border-violet-900/30">
+                <a
+                  href="/"
+                  className="cursor-pointer inline-block transition-opacity hover:opacity-90"
+                  onClick={(e) => { e.preventDefault(); closeMobile(); onNavigateToHome(); }}
+                  aria-label="T2U Homepage"
+                >
+                  <Logo size="sm" className="!w-[160px] !h-10" />
+                </a>
+                <button type="button" aria-label="Close menu" onClick={closeMobile} className="p-1.5 hover:bg-white/10 rounded-full text-white transition-colors cursor-pointer">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-                {/* Mobile nav links */}
-                <nav className="flex flex-col space-y-1">
-                  {/* Home */}
-                  <button
-                    onClick={() => { closeMobile(); onNavigateToHome(); }}
-                    className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
-                      currentPage === 'home' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
-                    }`}
-                  >
-                    Home
-                  </button>
+              {/* Scrollable nav links */}
+              <nav className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 flex flex-col space-y-1">
+                {/* Home */}
+                <button
+                  onClick={() => { closeMobile(); onNavigateToHome(); }}
+                  className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
+                    currentPage === 'home' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
+                  }`}
+                >
+                  Home
+                </button>
 
-                  {/* About */}
-                  <button
-                    onClick={() => { closeMobile(); onNavigateToAbout(); }}
-                    className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
-                      currentPage === 'about' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
-                    }`}
-                  >
-                    About
-                  </button>
+                {/* About */}
+                <button
+                  onClick={() => { closeMobile(); onNavigateToAbout(); }}
+                  className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
+                    currentPage === 'about' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
+                  }`}
+                >
+                  About
+                </button>
 
-                  {/* Courses (expandable) */}
-                  <div className="space-y-1">
+                {/* Courses (collapsible) */}
+                <div className="space-y-1">
+                  <div className="flex items-center">
                     <button
                       onClick={() => { closeMobile(); onNavigateToExplore(); }}
-                      className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
+                      className={`text-left flex-1 font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
                         currentPage === 'explore' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
                       }`}
                     >
                       Courses
                     </button>
+                    {categories.length > 0 && (
+                      <button
+                        type="button"
+                        aria-label={isMobileCoursesOpen ? 'Collapse course categories' : 'Expand course categories'}
+                        onClick={() => setIsMobileCoursesOpen(v => !v)}
+                        className="p-2 text-white/60 hover:text-white rounded-lg"
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isMobileCoursesOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    )}
+                  </div>
+                  {isMobileCoursesOpen && (
                     <div className="pl-4 border-l-2 border-violet-800/40 ml-3 space-y-2 pb-1">
                       {categories.map((cat) => (
                         <button
@@ -287,37 +310,37 @@ export default function Navigation({
                         </button>
                       ))}
                     </div>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Course Bundles */}
+                {/* Course Bundles */}
+                <button
+                  onClick={() => { closeMobile(); navigatePublic('/course-bundles'); }}
+                  className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
+                    currentPage === 'bundles' || currentPage === 'bundle' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
+                  }`}
+                >
+                  Bundles
+                </button>
+
+                {/* Products */}
+                {SHOW_PRODUCTS && (
                   <button
-                    onClick={() => { closeMobile(); navigatePublic('/course-bundles'); }}
+                    onClick={() => { closeMobile(); onNavigateToProducts(); }}
                     className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
-                      currentPage === 'bundles' || currentPage === 'bundle' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
+                      currentPage === 'products' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
                     }`}
                   >
-                    Bundles
+                    Products
                   </button>
+                )}
+              </nav>
 
-                  {/* Products */}
-                  {SHOW_PRODUCTS && (
-                    <button
-                      onClick={() => { closeMobile(); onNavigateToProducts(); }}
-                      className={`text-left w-full font-semibold py-3 px-3 rounded-xl transition-colors text-sm ${
-                        currentPage === 'products' ? 'text-brand-coral bg-white/5' : 'text-white/90 hover:text-brand-coral hover:bg-white/5'
-                      }`}
-                    >
-                      Products
-                    </button>
-                  )}
-                </nav>
-              </div>
-
-              {/* Bottom actions */}
-              <div className="space-y-3 pt-6 border-t border-violet-900/30 mt-auto">
+              {/* Pinned bottom actions (always accessible) */}
+              <div className="shrink-0 space-y-2.5 px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-violet-900/30 bg-[#0b0118]">
                 <button
                   onClick={() => { closeMobile(); onLoginClick(); }}
-                  className="w-full border border-white/20 text-white/80 py-3 rounded-full text-sm font-semibold text-center hover:border-white/40 hover:text-white transition-colors flex items-center justify-center space-x-2"
+                  className="w-full border border-white/25 text-white py-3 rounded-full text-sm font-semibold text-center hover:border-white/40 hover:bg-white/5 transition-colors flex items-center justify-center space-x-2"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Login to Portal</span>
