@@ -9,9 +9,10 @@ import { formatDate, formatDateTime } from '../../utils/date';
 import {
   Receipt, Loader2, ChevronDown, ChevronUp, FileText,
   CheckCircle2, XCircle, RefreshCw, Filter, Download, FileDown, Eye,
-  RotateCcw, DollarSign,
+  RotateCcw, DollarSign, Plus,
 } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
+import CreateInvoiceModal from './CreateInvoiceModal';
 import { useFilterParams } from '../../hooks/useFilterParams';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -99,6 +100,7 @@ export default function AdminInvoices() {
   const [stageInputs, setStageInputs] = useState<Record<string, string>>({});
   const [noteInputs, setNoteInputs] = useState<Record<string, string>>({});
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const { data, isLoading, refetch } = useQuery<{ invoices: any[]; total: number; totals: any }>({
     queryKey: ['admin-invoices', typeFilter, statusFilter, dateFrom, dateTo, minAmount, maxAmount, paymentMethod, debouncedSearch, page],
@@ -168,6 +170,7 @@ export default function AdminInvoices() {
 
   return (
     <div className="space-y-6">
+      {showCreateModal && <CreateInvoiceModal onClose={() => setShowCreateModal(false)} />}
       {/* Header */}
       <div className="border-b border-border/40 pb-4 flex items-center justify-between gap-4">
         <div>
@@ -177,6 +180,16 @@ export default function AdminInvoices() {
           <p className="text-xs text-muted-foreground mt-0.5">View, manage, and update workflow for all platform invoices.</p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
+          {perm.create && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setShowCreateModal(true)}
+              className="h-8 bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" /> Create Invoice
+            </Button>
+          )}
           <button
             type="button"
             onClick={handleExportCsv}
@@ -446,11 +459,37 @@ export default function AdminInvoices() {
                     <div className="border-t border-border/60 pt-3 space-y-4">
                       {/* Breakdown */}
                       <div className="bg-muted/10 border border-border/50 rounded-xl p-4 space-y-2 text-xs font-mono">
-                        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-bold">{fmt(inv.subtotal)}</span></div>
-                        {inv.gst_rate != null && (
+                        {Array.isArray(inv.items) && inv.items.length > 0 && (
+                          <div className="mb-3 overflow-x-auto border-b border-border/60 pb-2">
+                            <table className="w-full text-[11px]">
+                              <thead>
+                                <tr className="text-muted-foreground uppercase text-[9px] border-b border-border/40">
+                                  <th className="text-left py-1 pr-2 font-bold">Item</th>
+                                  <th className="text-right py-1 px-2 font-bold">Qty</th>
+                                  <th className="text-right py-1 px-2 font-bold">Unit</th>
+                                  <th className="text-right py-1 px-2 font-bold">GST</th>
+                                  <th className="text-right py-1 pl-2 font-bold">Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {inv.items.map((it: any, idx: number) => (
+                                  <tr key={idx} className="border-b border-border/20 last:border-0">
+                                    <td className="py-1.5 pr-2 font-sans text-foreground">{it.name}</td>
+                                    <td className="py-1.5 px-2 text-right">{it.quantity}</td>
+                                    <td className="py-1.5 px-2 text-right">{fmt(it.unit_price)}</td>
+                                    <td className="py-1.5 px-2 text-right">{it.gst_rate ? `${Number(it.gst_rate)}%` : '—'}</td>
+                                    <td className="py-1.5 pl-2 text-right font-bold">{fmt(it.line_total)}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                        <div className="flex justify-between"><span className="text-muted-foreground">{inv.type === 'purchase' && ((inv.gst_rate != null && Number(inv.gst_rate) > 0) || (inv.gst_amount != null && Number(inv.gst_amount) > 0)) ? 'Taxable Value (Excl. GST)' : 'Subtotal'}</span><span className="font-bold">{fmt(inv.subtotal)}</span></div>
+                        {(inv.gst_rate != null || (inv.gst_amount != null && Number(inv.gst_amount) > 0)) && (
                           <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                            <span>GST ({Number(inv.gst_rate)}%){inv.gst_category ? ` · ${inv.gst_category}` : ''}</span>
-                            <span className="font-bold">+ {fmt(inv.gst_amount)}</span>
+                            <span>{inv.gst_rate != null ? `GST (${Number(inv.gst_rate)}%)` : 'GST'}{inv.gst_category ? ` · ${inv.gst_category}` : ''}{inv.type === 'purchase' && (Number(inv.gst_rate) > 0 || Number(inv.gst_amount) > 0) ? ' (Included)' : ''}</span>
+                            <span className="font-bold">{inv.type === 'purchase' && (Number(inv.gst_rate) > 0 || Number(inv.gst_amount) > 0) ? '' : '+ '}{fmt(inv.gst_amount)}</span>
                           </div>
                         )}
                         {inv.tds_rate != null && (

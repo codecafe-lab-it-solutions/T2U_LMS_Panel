@@ -940,6 +940,7 @@ exports.Prisma.InvoiceScalarFieldEnum = {
   gst_category: 'gst_category',
   admin_note: 'admin_note',
   workflow_stage: 'workflow_stage',
+  items: 'items',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };

@@ -353,20 +353,46 @@ export default function InvoicesPage() {
                   {isOpen && (
                     <div className="border-t border-border/40 pt-3 animate-in fade-in slide-in-from-top-1 duration-150">
                       <div className="bg-muted/10 border border-border/50 rounded-xl p-4 space-y-2 text-xs font-mono">
+                        {Array.isArray(inv.items) && inv.items.length > 0 && (
+                          <div className="mb-3 overflow-x-auto border-b border-border/60 pb-2">
+                            <table className="w-full text-[11px]">
+                              <thead>
+                                <tr className="text-muted-foreground uppercase text-[9px] border-b border-border/40">
+                                  <th className="text-left py-1 pr-2 font-bold">Item</th>
+                                  <th className="text-right py-1 px-2 font-bold">Qty</th>
+                                  <th className="text-right py-1 px-2 font-bold">Unit</th>
+                                  <th className="text-right py-1 px-2 font-bold">GST</th>
+                                  <th className="text-right py-1 pl-2 font-bold">Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {inv.items.map((it: any, idx: number) => (
+                                  <tr key={idx} className="border-b border-border/20 last:border-0">
+                                    <td className="py-1.5 pr-2 font-sans text-foreground">{it.name}</td>
+                                    <td className="py-1.5 px-2 text-right">{it.quantity}</td>
+                                    <td className="py-1.5 px-2 text-right">{fmt(it.unit_price)}</td>
+                                    <td className="py-1.5 px-2 text-right">{it.gst_rate ? `${Number(it.gst_rate)}%` : '—'}</td>
+                                    <td className="py-1.5 pl-2 text-right font-bold">{fmt(it.line_total)}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">
-                            {inv.type === 'purchase' && inv.gst_rate != null && Number(inv.gst_rate) > 0 ? 'Taxable Value (Excl. GST)' : 'Subtotal'}
+                            {inv.type === 'purchase' && ((inv.gst_rate != null && Number(inv.gst_rate) > 0) || (inv.gst_amount != null && Number(inv.gst_amount) > 0)) ? 'Taxable Value (Excl. GST)' : 'Subtotal'}
                           </span>
                           <span className="font-bold text-foreground">{fmt(inv.subtotal)}</span>
                         </div>
-                        {inv.gst_rate != null && (
+                        {(inv.gst_rate != null || (inv.gst_amount != null && Number(inv.gst_amount) > 0)) && (
                           <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                             <span>
-                              GST ({Number(inv.gst_rate)}%){inv.gst_category ? ` — ${inv.gst_category}` : ''}
-                              {inv.type === 'purchase' && Number(inv.gst_rate) > 0 ? ' (Included)' : ''}
+                              {inv.gst_rate != null ? `GST (${Number(inv.gst_rate)}%)` : 'GST'}{inv.gst_category ? ` — ${inv.gst_category}` : ''}
+                              {inv.type === 'purchase' && (Number(inv.gst_rate) > 0 || Number(inv.gst_amount) > 0) ? ' (Included)' : ''}
                             </span>
                             <span className="font-bold">
-                              {inv.type === 'purchase' && Number(inv.gst_rate) > 0 ? '' : '+ '}{fmt(inv.gst_amount)}
+                              {inv.type === 'purchase' && (Number(inv.gst_rate) > 0 || Number(inv.gst_amount) > 0) ? '' : '+ '}{fmt(inv.gst_amount)}
                             </span>
                           </div>
                         )}

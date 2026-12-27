@@ -384,3 +384,24 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Minimum readable font-size floor across admin panel, portal, and public website.
+   Unlayered so it overrides Tailwind v4 @layer utilities without editing 100+ files. */
+.text-\[7px\],
+.text-\[8px\],
+.text-\[9px\],
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 0.78125rem; /* 12.5px */
+  line-height: 1.4;
+}
+
+.text-xs {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.45;
+}
+
+.text-sm {
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.5;
+}

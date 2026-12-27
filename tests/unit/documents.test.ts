@@ -29,6 +29,32 @@ test('buildInvoiceHtml: renders correct DD/MM/YYYY date and invoice breakdown', 
   assert.match(html, /Generated on \d{2}\/\d{2}\/\d{4}/, 'Generated on footer must be DD/MM/YYYY');
 });
 
+test('buildInvoiceHtml: renders multi-product itemized table and mixed GST inclusive summary', () => {
+  const inv = {
+    invoice_number: 'INV-P-26-MULTI',
+    type: 'purchase',
+    status: 'pending',
+    description: 'Wellness Capsule × 2, Student Journal × 1',
+    created_at: '2026-12-27T10:00:00.000Z',
+    subtotal: 1705.84,
+    gst_rate: null,
+    gst_amount: 173.16,
+    gst_category: 'Mixed GST',
+    total_amount: 1879,
+    items: [
+      { name: 'Wellness Capsule', quantity: 2, unit_price: 540, line_total: 1080, gst_rate: 5 },
+      { name: 'Student Journal', quantity: 1, unit_price: 799, line_total: 799, gst_rate: 18 },
+    ],
+  };
+  const html = buildInvoiceHtml(inv, { name: 'Rajesh Kumar', email: 'rajesh@example.com' });
+  assert.ok(html.includes('class="items"'), 'HTML includes line-items table');
+  assert.ok(html.includes('Wellness Capsule'), 'HTML includes first product');
+  assert.ok(html.includes('Student Journal'), 'HTML includes second product');
+  assert.ok(html.includes('Taxable Value (Excl. GST)'), 'HTML labels taxable value');
+  assert.ok(html.includes('Mixed GST (Included)'), 'HTML labels mixed GST as included');
+  assert.ok(html.includes('1,879.00'), 'HTML displays inclusive total');
+});
+
 test('buildPayslipHtml: renders employee payslip with DD/MM/YYYY footer', () => {
   const payslip = {
     month: 10,
@@ -70,4 +96,3 @@ test('buildTdsReportHtml: formats row dates as DD/MM/YYYY', () => {
   assert.ok(html.includes('20/09/2026'), 'Row date must be DD/MM/YYYY');
   assert.match(html, /Generated on \d{2}\/\d{2}\/\d{4}/, 'Generated on footer must be DD/MM/YYYY');
 });
-
