@@ -1296,6 +1296,7 @@ model Invoice {
   gst_category   String?  @db.VarChar(100) // e.g. 'education', 'goods_5', 'goods_12', 'goods_18', 'goods_28'
   admin_note     String?
   workflow_stage String?  @db.VarChar(50) // e.g. 'created', 'processing', 'completed'
+  items          Json? // Optional line items array for multi-product invoices
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 

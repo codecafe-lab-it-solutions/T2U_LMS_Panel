@@ -64797,6 +64797,7 @@ export namespace Prisma {
     gst_category: number
     admin_note: number
     workflow_stage: number
+    items: number
     created_at: number
     updated_at: number
     _all: number
@@ -64891,6 +64892,7 @@ export namespace Prisma {
     gst_category?: true
     admin_note?: true
     workflow_stage?: true
+    items?: true
     created_at?: true
     updated_at?: true
     _all?: true
@@ -65002,6 +65004,7 @@ export namespace Prisma {
     gst_category: string | null
     admin_note: string | null
     workflow_stage: string | null
+    items: JsonValue | null
     created_at: Date
     updated_at: Date
     _count: InvoiceCountAggregateOutputType | null
@@ -65045,6 +65048,7 @@ export namespace Prisma {
     gst_category?: boolean
     admin_note?: boolean
     workflow_stage?: boolean
+    items?: boolean
     created_at?: boolean
     updated_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -65070,6 +65074,7 @@ export namespace Prisma {
     gst_category?: boolean
     admin_note?: boolean
     workflow_stage?: boolean
+    items?: boolean
     created_at?: boolean
     updated_at?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -65095,6 +65100,7 @@ export namespace Prisma {
     gst_category?: boolean
     admin_note?: boolean
     workflow_stage?: boolean
+    items?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
@@ -65131,6 +65137,7 @@ export namespace Prisma {
       gst_category: string | null
       admin_note: string | null
       workflow_stage: string | null
+      items: Prisma.JsonValue | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["invoice"]>
@@ -65546,6 +65553,7 @@ export namespace Prisma {
     readonly gst_category: FieldRef<"Invoice", 'String'>
     readonly admin_note: FieldRef<"Invoice", 'String'>
     readonly workflow_stage: FieldRef<"Invoice", 'String'>
+    readonly items: FieldRef<"Invoice", 'Json'>
     readonly created_at: FieldRef<"Invoice", 'DateTime'>
     readonly updated_at: FieldRef<"Invoice", 'DateTime'>
   }
@@ -83282,6 +83290,7 @@ export namespace Prisma {
     gst_category: 'gst_category',
     admin_note: 'admin_note',
     workflow_stage: 'workflow_stage',
+    items: 'items',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
@@ -89082,6 +89091,7 @@ export namespace Prisma {
     gst_category?: StringNullableFilter<"Invoice"> | string | null
     admin_note?: StringNullableFilter<"Invoice"> | string | null
     workflow_stage?: StringNullableFilter<"Invoice"> | string | null
+    items?: JsonNullableFilter<"Invoice">
     created_at?: DateTimeFilter<"Invoice"> | Date | string
     updated_at?: DateTimeFilter<"Invoice"> | Date | string
     user?: XOR<UserRelationFilter, UserWhereInput>
@@ -89107,6 +89117,7 @@ export namespace Prisma {
     gst_category?: SortOrderInput | SortOrder
     admin_note?: SortOrderInput | SortOrder
     workflow_stage?: SortOrderInput | SortOrder
+    items?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -89135,6 +89146,7 @@ export namespace Prisma {
     gst_category?: StringNullableFilter<"Invoice"> | string | null
     admin_note?: StringNullableFilter<"Invoice"> | string | null
     workflow_stage?: StringNullableFilter<"Invoice"> | string | null
+    items?: JsonNullableFilter<"Invoice">
     created_at?: DateTimeFilter<"Invoice"> | Date | string
     updated_at?: DateTimeFilter<"Invoice"> | Date | string
     user?: XOR<UserRelationFilter, UserWhereInput>
@@ -89160,6 +89172,7 @@ export namespace Prisma {
     gst_category?: SortOrderInput | SortOrder
     admin_note?: SortOrderInput | SortOrder
     workflow_stage?: SortOrderInput | SortOrder
+    items?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: InvoiceCountOrderByAggregateInput
@@ -89192,6 +89205,7 @@ export namespace Prisma {
     gst_category?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     admin_note?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     workflow_stage?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    items?: JsonNullableWithAggregatesFilter<"Invoice">
     created_at?: DateTimeWithAggregatesFilter<"Invoice"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"Invoice"> | Date | string
   }
@@ -96360,6 +96374,7 @@ export namespace Prisma {
     gst_category?: string | null
     admin_note?: string | null
     workflow_stage?: string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
     user: UserCreateNestedOneWithoutInvoicesInput
@@ -96385,6 +96400,7 @@ export namespace Prisma {
     gst_category?: string | null
     admin_note?: string | null
     workflow_stage?: string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -96408,6 +96424,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutInvoicesNestedInput
@@ -96433,6 +96450,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -96457,6 +96475,7 @@ export namespace Prisma {
     gst_category?: string | null
     admin_note?: string | null
     workflow_stage?: string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -96480,6 +96499,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -96504,6 +96524,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -102044,6 +102065,7 @@ export namespace Prisma {
     gst_category?: SortOrder
     admin_note?: SortOrder
     workflow_stage?: SortOrder
+    items?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -110069,6 +110091,7 @@ export namespace Prisma {
     gst_category?: string | null
     admin_note?: string | null
     workflow_stage?: string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -110092,6 +110115,7 @@ export namespace Prisma {
     gst_category?: string | null
     admin_note?: string | null
     workflow_stage?: string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -111597,6 +111621,7 @@ export namespace Prisma {
     gst_category?: StringNullableFilter<"Invoice"> | string | null
     admin_note?: StringNullableFilter<"Invoice"> | string | null
     workflow_stage?: StringNullableFilter<"Invoice"> | string | null
+    items?: JsonNullableFilter<"Invoice">
     created_at?: DateTimeFilter<"Invoice"> | Date | string
     updated_at?: DateTimeFilter<"Invoice"> | Date | string
   }
@@ -130070,6 +130095,7 @@ export namespace Prisma {
     gst_category?: string | null
     admin_note?: string | null
     workflow_stage?: string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -131662,6 +131688,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -131685,6 +131712,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -131708,6 +131736,7 @@ export namespace Prisma {
     gst_category?: NullableStringFieldUpdateOperationsInput | string | null
     admin_note?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_stage?: NullableStringFieldUpdateOperationsInput | string | null
+    items?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }

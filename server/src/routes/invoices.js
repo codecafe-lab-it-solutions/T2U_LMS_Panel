@@ -230,31 +230,99 @@ router.get('/:id', authenticate, async (req, res) => {
   }
 });
 
-// ── Admin: create invoice manually ──────────────────────────────────────────
+// ── Admin: create invoice manually (supports single amount or multi-product items) ────
 router.post('/', authenticate, requirePermission('admin-invoices', 'create'), async (req, res) => {
   try {
     const {
-      user_id, type, subtotal, gst_rate, tds_rate, admin_charge,
-      description, category, gst_category, reference_id, reference_type,
+      user_id, type = 'purchase', subtotal, gst_rate, tds_rate, admin_charge,
+      description, category, gst_category, reference_id, reference_type, items,
     } = req.body;
 
-    if (!user_id || !type || subtotal == null) {
-      return res.status(400).json({ error: 'user_id, type, and subtotal are required' });
+    if (!user_id || !type) {
+      return res.status(400).json({ error: 'user_id and type are required' });
     }
 
-    const rawSubtotal = Number(subtotal);
-    const rate        = gst_rate ? Number(gst_rate) : 0;
-    const tdsAmt      = tds_rate ? rawSubtotal * Number(tds_rate) / 100 : 0;
-    const adminCh     = admin_charge ? Number(admin_charge) : 0;
+    const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+    const adminCh = admin_charge ? Number(admin_charge) : 0;
 
-    // Purchase invoices treat the entered amount as GST-inclusive.
-    const { taxable, gstAmount } = type === 'purchase' && rate > 0
-      ? splitInclusiveGst(rawSubtotal, rate)
-      : { taxable: rawSubtotal, gstAmount: 0 };
+    let finalSubtotal;
+    let finalGstRate = null;
+    let finalGstAmount = null;
+    let finalGstCategory = gst_category ?? null;
+    let finalTdsAmount = 0;
+    let finalTotal;
+    let finalDescription = description;
+    let normalizedItems = null;
 
-    const total = type === 'purchase'
-      ? rawSubtotal + adminCh
-      : rawSubtotal - tdsAmt - adminCh;
+    if (Array.isArray(items) && items.length > 0) {
+      if (type !== 'purchase') {
+        return res.status(400).json({ error: 'Line items are only supported for purchase invoices' });
+      }
+      normalizedItems = items.map((item, idx) => {
+        const name = String(item?.name ?? '').trim();
+        const quantity = Math.max(1, parseInt(item?.quantity, 10) || 1);
+        const unitPrice = Number(item?.unit_price);
+        const itemGstRate = item?.gst_rate != null && item.gst_rate !== '' ? Number(item.gst_rate) : 0;
+        if (!name || !Number.isFinite(unitPrice) || unitPrice < 0) {
+          throw new Error(`Invalid line item at position ${idx + 1}`);
+        }
+        const lineTotal = round2(unitPrice * quantity);
+        const { taxable, gstAmount } = itemGstRate > 0
+          ? splitInclusiveGst(lineTotal, itemGstRate)
+          : { taxable: lineTotal, gstAmount: 0 };
+        return {
+          product_id: item?.product_id ?? null,
+          name,
+          quantity,
+          unit_price: round2(unitPrice),
+          line_total: lineTotal,
+          gst_rate: itemGstRate,
+          gst_category: item?.gst_category ?? null,
+          taxable_value: taxable,
+          gst_amount: gstAmount,
+        };
+      });
+
+      const sumTaxable = round2(normalizedItems.reduce((s, i) => s + i.taxable_value, 0));
+      const sumGst = round2(normalizedItems.reduce((s, i) => s + i.gst_amount, 0));
+      const sumGross = round2(normalizedItems.reduce((s, i) => s + i.line_total, 0));
+
+      const uniqueRates = [...new Set(normalizedItems.map(i => i.gst_rate).filter(r => r > 0))];
+      const uniqueCats = [...new Set(normalizedItems.map(i => i.gst_category).filter(Boolean))];
+
+      finalSubtotal = sumTaxable;
+      finalGstAmount = sumGst > 0 ? sumGst : null;
+      if (uniqueRates.length === 1 && normalizedItems.every(i => i.gst_rate === uniqueRates[0])) {
+        finalGstRate = uniqueRates[0];
+        finalGstCategory = uniqueCats.length === 1 ? uniqueCats[0] : finalGstCategory;
+      } else if (uniqueRates.length > 0) {
+        finalGstRate = null;
+        finalGstCategory = finalGstCategory || 'Mixed GST';
+      }
+      finalTotal = round2(sumGross + adminCh);
+      if (!finalDescription) {
+        finalDescription = normalizedItems.map(i => `${i.name} × ${i.quantity}`).join(', ');
+      }
+    } else {
+      if (subtotal == null) {
+        return res.status(400).json({ error: 'subtotal or items is required' });
+      }
+      const rawSubtotal = Number(subtotal);
+      const rate        = gst_rate ? Number(gst_rate) : 0;
+      finalTdsAmount    = tds_rate ? rawSubtotal * Number(tds_rate) / 100 : 0;
+
+      // Purchase invoices treat the entered amount as GST-inclusive.
+      const { taxable, gstAmount } = type === 'purchase' && rate > 0
+        ? splitInclusiveGst(rawSubtotal, rate)
+        : { taxable: rawSubtotal, gstAmount: 0 };
+
+      finalSubtotal = taxable;
+      finalGstRate = rate > 0 ? rate : null;
+      finalGstAmount = gstAmount > 0 ? gstAmount : null;
+      finalTotal = type === 'purchase'
+        ? rawSubtotal + adminCh
+        : rawSubtotal - finalTdsAmount - adminCh;
+    }
 
     const invoice_number = await nextInvoiceNumber(type);
 
@@ -264,18 +332,19 @@ router.post('/', authenticate, requirePermission('admin-invoices', 'create'), as
         user_id,
         type,
         status: 'pending',
-        subtotal: taxable,
-        gst_rate:    rate      > 0 ? rate      : null,
-        gst_amount:  gstAmount > 0 ? gstAmount : null,
+        subtotal: finalSubtotal,
+        gst_rate: finalGstRate,
+        gst_amount: finalGstAmount,
         tds_rate:    tds_rate    ? Number(tds_rate)    : null,
-        tds_amount:  tdsAmt  > 0 ? tdsAmt  : null,
+        tds_amount:  finalTdsAmount > 0 ? finalTdsAmount : null,
         admin_charge: adminCh > 0 ? adminCh : null,
-        total_amount: total,
-        description,
+        total_amount: finalTotal,
+        description: finalDescription,
         category,
-        gst_category,
+        gst_category: finalGstCategory,
         reference_id,
-        reference_type,
+        reference_type: reference_type || (normalizedItems ? 'multi_product' : null),
+        items: normalizedItems,
         workflow_stage: 'created',
       },
       include: { user: { select: { id: true, full_name: true, email: true } } },
@@ -283,7 +352,7 @@ router.post('/', authenticate, requirePermission('admin-invoices', 'create'), as
 
     res.json(invoice);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.message?.startsWith('Invalid line item') ? 400 : 500).json({ error: err.message });
   }
 });
 
