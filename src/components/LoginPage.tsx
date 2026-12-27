@@ -176,7 +176,7 @@ export default function LoginPage({ onBack, resetToken, portal }: LoginPageProps
   };
 
   return (
-    <div className={`min-h-screen w-screen flex flex-col justify-between p-6 relative overflow-hidden transition-colors duration-300 select-none ${darkMode ? 't2u-gradient-bg text-foreground' : 't2u-light-bg text-foreground'}`}>
+    <div className={`min-h-screen w-full flex flex-col justify-between p-4 sm:p-6 relative overflow-x-clip transition-colors duration-300 select-none ${darkMode ? 't2u-gradient-bg text-foreground' : 't2u-light-bg text-foreground'}`}>
       {/* Ambient blobs */}
       <div className="absolute top-[-10%] left-[50%] -translate-x-1/2 w-[600px] h-[350px] rounded-full bg-violet-600/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] rounded-full bg-orange-500/5 blur-[90px] pointer-events-none" />
@@ -206,11 +206,11 @@ export default function LoginPage({ onBack, resetToken, portal }: LoginPageProps
       </header>
 
       {/* Main */}
-      <main className="flex-1 flex items-center justify-center max-w-7xl w-full mx-auto relative z-10 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full">
+      <main className="flex-1 flex items-center justify-center max-w-7xl w-full mx-auto relative z-10 py-6 lg:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
 
           {/* Left pitch */}
-          <div className="lg:col-span-7 text-left space-y-6">
+          <div className="order-2 lg:order-1 lg:col-span-7 text-left space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full t2u-pill-badge text-[11px] font-bold tracking-wider uppercase text-violet-400 font-sans">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>India's Future-Ready Ecosystem</span>
@@ -238,7 +238,7 @@ export default function LoginPage({ onBack, resetToken, portal }: LoginPageProps
           </div>
 
           {/* Right card */}
-          <div className="lg:col-span-5 flex justify-center w-full">
+          <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center w-full">
             <Card className="w-full max-w-md t2u-card-glass shadow-2xl relative overflow-hidden t2u-purple-glow">
               {/* Portal badge or selector */}
               {portal ? (
