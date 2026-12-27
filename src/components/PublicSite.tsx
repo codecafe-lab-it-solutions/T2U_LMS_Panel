@@ -228,7 +228,7 @@ export default function PublicSite() {
 
   if (currentPage === 'about') {
     return (
-      <>
+      <div className="landing-page min-h-screen font-sans overflow-x-clip" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
         <Navigation
           onOpenEnrollModal={handleOpenEnrollModal}
           onOpenPartnerModal={handleOpenBusinessModal}
@@ -239,7 +239,9 @@ export default function PublicSite() {
           onLoginClick={() => navigate('login')}
           currentPage={currentPage}
         />
-        <AboutPage onNavigateToLogin={() => navigate('login')} />
+        <main>
+          <AboutPage onNavigateToLogin={() => navigate('login')} />
+        </main>
         <Footer
           onOpenEnrollModal={handleOpenEnrollModal}
           onOpenInstructorModal={handleOpenInstructorModal}
@@ -249,7 +251,7 @@ export default function PublicSite() {
           showCTAs={false}
         />
         {modals}
-      </>
+      </div>
     );
   }
 

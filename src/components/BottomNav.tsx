@@ -47,7 +47,7 @@ export default function BottomNav({ instructorApproved = true }: BottomNavProps)
     studentItems;
 
   return (
-    <nav id="mobile-bottom-nav" className="fixed bottom-0 left-0 right-0 z-50 bg-card/85 backdrop-blur-md border-t border-border flex items-center justify-around h-16 px-1 select-none pb-safe transition-colors duration-300 lg:hidden">
+    <nav id="mobile-bottom-nav" aria-label="Mobile navigation" className="fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-t border-border flex items-center justify-around min-h-16 px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] select-none transition-colors duration-300 lg:hidden">
       {currentItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;
@@ -56,6 +56,7 @@ export default function BottomNav({ instructorApproved = true }: BottomNavProps)
           <button
             key={item.id}
             id={`mobile-nav-${item.id}`}
+            aria-current={isActive ? 'page' : undefined}
             title={isLocked ? 'Locked — pending admin approval' : undefined}
             onClick={() => setActiveTab(item.id)}
             className={`flex flex-col items-center justify-center flex-1 h-full py-1 transition-all text-center relative ${

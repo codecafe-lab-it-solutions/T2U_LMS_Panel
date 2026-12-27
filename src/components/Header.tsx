@@ -121,7 +121,9 @@ export default function Header({ onMenuClick }: HeaderProps) {
              activeTab === 'income-dashboard' ? 'Vault' :
              activeTab === 'genealogy' ? 'Tree' :
              activeTab === 'commission-history' ? 'Ledger' :
-             activeTab === 'support' ? 'Support' : 'KYC'}
+             activeTab === 'support' ? 'Support' :
+             activeTab === 'kyc' ? 'KYC' :
+             activeTab.replace(/^admin-/, '').replace(/-/g, ' ')}
           </span>
         </div>
           <h1 className="text-xs md:text-sm font-bold text-foreground truncate">{title}</h1>

@@ -202,45 +202,45 @@ export default function Hero({ onOpenEnrollModal }: HeroProps) {
             </div>
 
             {/* Pill-shaped Cards Container */}
-            <div className="max-w-5xl mx-auto overflow-x-auto hide-scrollbar">
-              <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-4 min-w-max sm:min-w-0 px-2 py-1">
+            <div className="max-w-5xl mx-auto">
+              <div className="grid grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:justify-center gap-3 lg:gap-4 px-1 py-1">
                 {/* Pill Card 1 */}
-                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-full px-4 sm:px-6 py-2 sm:py-4 border border-brand-coral/30 min-w-max text-center">
+                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-2xl lg:rounded-full px-3 sm:px-6 py-3 sm:py-4 border border-brand-coral/30 text-center">
                   <p className="text-lg sm:text-2xl font-extrabold text-white font-mono mb-0 sm:mb-0.5">10,000+</p>
-                  <p className="text-[9px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold whitespace-nowrap">
+                  <p className="text-[10px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold">
                     Learners Placed
                   </p>
                 </div>
 
                 {/* Connector 1 */}
-                <div className="hidden sm:block w-2 h-2 rounded-full bg-white flex-shrink-0"></div>
+                <div className="hidden lg:block w-2 h-2 rounded-full bg-white flex-shrink-0"></div>
 
                 {/* Pill Card 2 */}
-                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-full px-4 sm:px-6 py-2 sm:py-4 border border-brand-coral/30 min-w-max text-center">
+                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-2xl lg:rounded-full px-3 sm:px-6 py-3 sm:py-4 border border-brand-coral/30 text-center">
                   <p className="text-lg sm:text-2xl font-extrabold text-white font-mono mb-0 sm:mb-0.5">50+</p>
-                  <p className="text-[9px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold whitespace-nowrap">
+                  <p className="text-[10px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold">
                     Expert Guides
                   </p>
                 </div>
 
                 {/* Connector 2 */}
-                <div className="hidden sm:block w-2 h-2 rounded-full bg-white flex-shrink-0"></div>
+                <div className="hidden lg:block w-2 h-2 rounded-full bg-white flex-shrink-0"></div>
 
                 {/* Pill Card 3 */}
-                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-full px-4 sm:px-6 py-2 sm:py-4 border border-brand-coral/30 min-w-max text-center">
+                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-2xl lg:rounded-full px-3 sm:px-6 py-3 sm:py-4 border border-brand-coral/30 text-center">
                   <p className="text-lg sm:text-2xl font-extrabold text-white font-mono mb-0 sm:mb-0.5">5</p>
-                  <p className="text-[9px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold whitespace-nowrap">
+                  <p className="text-[10px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold">
                     Skill Verticals
                   </p>
                 </div>
 
                 {/* Connector 3 */}
-                <div className="hidden sm:block w-2 h-2 rounded-full bg-white flex-shrink-0"></div>
+                <div className="hidden lg:block w-2 h-2 rounded-full bg-white flex-shrink-0"></div>
 
                 {/* Pill Card 4 */}
-                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-full px-4 sm:px-6 py-2 sm:py-4 border border-brand-coral/30 min-w-max text-center">
+                <div className="bg-gradient-to-r from-[#1a3a4d] to-[#0f2d3d] rounded-2xl lg:rounded-full px-3 sm:px-6 py-3 sm:py-4 border border-brand-coral/30 text-center">
                   <p className="text-lg sm:text-2xl font-extrabold text-white font-mono mb-0 sm:mb-0.5">4.9★</p>
-                  <p className="text-[9px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold whitespace-nowrap">
+                  <p className="text-[10px] sm:text-xs text-gray-300 uppercase tracking-wider font-bold">
                     Platform Rating
                   </p>
                 </div>

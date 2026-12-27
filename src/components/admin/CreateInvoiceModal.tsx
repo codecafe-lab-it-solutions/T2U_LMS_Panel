@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
 import { X, Plus, Trash2, Loader2, Receipt } from 'lucide-react';
@@ -37,6 +37,14 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
   const [adminCharge, setAdminCharge] = useState('');
   const [items, setItems] = useState<DraftLineItem[]>([emptyLine()]);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const { data: usersData, isLoading: loadingUsers } = useQuery<{ users: any[]; total: number }>({
     queryKey: ['invoice-modal-users'],
@@ -136,14 +144,19 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-invoice-title"
+    >
+      <div className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2">
             <Receipt className="w-5 h-5 text-violet-500" />
             <div>
-              <h3 className="text-lg font-black text-foreground">Create Multi-Product Invoice</h3>
+              <h3 id="create-invoice-title" className="text-lg font-black text-foreground">Create Multi-Product Invoice</h3>
               <p className="text-sm text-muted-foreground">Combine multiple products into one GST-inclusive invoice.</p>
             </div>
           </div>
@@ -168,8 +181,10 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
           {/* Customer & description */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Customer *</Label>
+              <Label htmlFor="inv-customer" className="text-[10px] font-bold uppercase text-muted-foreground">Customer *</Label>
               <select
+                id="inv-customer"
+                name="customer"
                 value={userId}
                 onChange={e => setUserId(e.target.value)}
                 className="w-full h-10 text-sm rounded-lg border border-border bg-background px-3 text-foreground"
@@ -184,8 +199,10 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Invoice Description (Optional)</Label>
+              <Label htmlFor="inv-desc" className="text-[10px] font-bold uppercase text-muted-foreground">Invoice Description (Optional)</Label>
               <Input
+                id="inv-desc"
+                name="description"
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Auto-filled from item names if left blank"
@@ -212,10 +229,25 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
             <div className="space-y-2.5">
               {items.map((item, idx) => (
                 <div key={idx} className="p-3 rounded-xl border border-border bg-muted/15 space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-border/40 pb-1.5 sm:hidden">
+                    <span className="text-xs font-bold uppercase text-muted-foreground">Item #{idx + 1}</span>
+                    <button
+                      type="button"
+                      disabled={items.length === 1}
+                      onClick={() => setItems(prev => prev.filter((_, i) => i !== idx))}
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 disabled:opacity-30 transition-colors"
+                      aria-label={`Remove item ${idx + 1}`}
+                      title="Remove item"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
                     <div className="sm:col-span-5 space-y-1">
-                      <label className="text-[9px] font-bold uppercase text-muted-foreground">Pick Product (optional)</label>
+                      <label htmlFor={`pick-product-${idx}`} className="text-[10px] font-bold uppercase text-muted-foreground">Pick Product (optional)</label>
                       <select
+                        id={`pick-product-${idx}`}
+                        name={`pick_product_${idx}`}
                         value={item.product_id}
                         onChange={e => selectProduct(idx, e.target.value)}
                         className="w-full h-10 text-sm rounded-lg border border-border bg-background px-2.5 text-foreground"
@@ -229,8 +261,10 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
                       </select>
                     </div>
                     <div className="sm:col-span-6 space-y-1">
-                      <label className="text-[9px] font-bold uppercase text-muted-foreground">Item Name *</label>
+                      <label htmlFor={`item-name-${idx}`} className="text-[10px] font-bold uppercase text-muted-foreground">Item Name *</label>
                       <Input
+                        id={`item-name-${idx}`}
+                        name={`item_name_${idx}`}
                         value={item.name}
                         onChange={e => updateItem(idx, { name: e.target.value })}
                         placeholder="Product or service name"
@@ -238,12 +272,13 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
                         required
                       />
                     </div>
-                    <div className="sm:col-span-1 flex justify-end">
+                    <div className="hidden sm:flex sm:col-span-1 justify-end">
                       <button
                         type="button"
                         disabled={items.length === 1}
                         onClick={() => setItems(prev => prev.filter((_, i) => i !== idx))}
                         className="p-2 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 disabled:opacity-30 transition-colors"
+                        aria-label={`Remove item ${idx + 1}`}
                         title="Remove item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -253,8 +288,10 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
 
                   <div className="grid grid-cols-3 sm:grid-cols-12 gap-2.5 items-end">
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="text-[9px] font-bold uppercase text-muted-foreground">Qty</label>
+                      <label htmlFor={`item-qty-${idx}`} className="text-[10px] font-bold uppercase text-muted-foreground">Qty</label>
                       <Input
+                        id={`item-qty-${idx}`}
+                        name={`item_qty_${idx}`}
                         type="number"
                         min={1}
                         value={item.quantity}
@@ -263,8 +300,13 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
                       />
                     </div>
                     <div className="sm:col-span-3 space-y-1">
-                      <label className="text-[9px] font-bold uppercase text-muted-foreground">Unit Price (Incl. GST)</label>
+                      <label htmlFor={`item-price-${idx}`} className="text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
+                        <span className="sm:hidden">Price (Incl.)</span>
+                        <span className="hidden sm:inline">Unit Price (Incl. GST)</span>
+                      </label>
                       <Input
+                        id={`item-price-${idx}`}
+                        name={`item_price_${idx}`}
                         type="number"
                         step="0.01"
                         min={0}
@@ -276,8 +318,10 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
                       />
                     </div>
                     <div className="sm:col-span-3 space-y-1">
-                      <label className="text-[9px] font-bold uppercase text-muted-foreground">GST %</label>
+                      <label htmlFor={`item-gst-${idx}`} className="text-[10px] font-bold uppercase text-muted-foreground">GST %</label>
                       <select
+                        id={`item-gst-${idx}`}
+                        name={`item_gst_${idx}`}
                         value={item.gst_rate}
                         onChange={e => updateItem(idx, { gst_rate: e.target.value })}
                         className="w-full h-10 text-sm font-mono rounded-lg border border-border bg-background px-2.5 text-foreground"
@@ -290,7 +334,7 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
                       </select>
                     </div>
                     <div className="col-span-3 sm:col-span-4 text-right font-mono text-xs pt-1 sm:pt-0">
-                      <span className="text-[9px] uppercase text-muted-foreground block">Line Total</span>
+                      <span className="text-[10px] uppercase text-muted-foreground block">Line Total</span>
                       <span className="font-bold text-foreground">
                         {fmt(round2((Number(item.unit_price) || 0) * (Number(item.quantity) || 1)))}
                       </span>
@@ -304,8 +348,10 @@ export default function CreateInvoiceModal({ onClose }: { onClose: () => void })
           {/* Admin charge + Live GST-inclusive summary */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Admin / Shipping Charge (Optional)</Label>
+              <Label htmlFor="inv-admin-charge" className="text-[10px] font-bold uppercase text-muted-foreground">Admin / Shipping Charge (Optional)</Label>
               <Input
+                id="inv-admin-charge"
+                name="admin_charge"
                 type="number"
                 step="0.01"
                 min={0}

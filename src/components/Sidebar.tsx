@@ -184,7 +184,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose, instructorA
     )}
     <aside
       id="desktop-sidebar"
-      className={`fixed inset-y-0 left-0 z-50 flex flex-col w-80 max-w-[85vw] bg-sidebar border-r border-sidebar-border h-screen transition-transform duration-300 lg:static lg:translate-x-0 lg:flex lg:w-64 lg:h-screen lg:sticky lg:top-0 lg:shrink-0 select-none ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+      className={`fixed inset-y-0 left-0 z-50 flex flex-col w-80 max-w-[85vw] bg-sidebar border-r border-sidebar-border h-[100dvh] transition-transform duration-300 lg:static lg:translate-x-0 lg:flex lg:w-64 lg:h-screen lg:sticky lg:top-0 lg:shrink-0 select-none ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
     >
       {/* Brand Header */}
       <div className="flex items-center justify-between gap-3 px-5 h-16 border-b border-sidebar-border/50 select-none">
