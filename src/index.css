@@ -405,3 +405,38 @@
   font-size: 0.9375rem; /* 15px */
   line-height: 1.5;
 }
+
+/* Keyboard accessibility: clear focus ring for all interactive controls */
+:focus-visible {
+  outline: 2px solid var(--ring, #8b5cf6);
+  outline-offset: 2px;
+}
+
+/* Skip-to-content link (visible only on keyboard focus) */
+.skip-to-content {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--primary, #7c3aed);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  transform: translateY(-200%);
+  transition: transform 150ms ease;
+}
+.skip-to-content:focus {
+  transform: translateY(0);
+}
+
+/* Respect user's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

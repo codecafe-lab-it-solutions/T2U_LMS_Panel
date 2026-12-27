@@ -13,9 +13,13 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
         <div className="min-h-screen flex items-center justify-center bg-background p-8">
           <div className="max-w-lg w-full space-y-4 bg-red-500/10 border border-red-500/30 rounded-2xl p-6">
             <p className="text-sm font-black text-red-500">Something went wrong</p>
-            <pre className="text-[11px] text-red-400 whitespace-pre-wrap font-mono bg-red-500/5 p-3 rounded-xl overflow-auto max-h-64">
-              {err.message}{'\n\n'}{err.stack}
-            </pre>
+            <p className="text-xs text-red-400/90">An unexpected error occurred while displaying this page. You can try again below.</p>
+            <details className="text-xs text-red-400">
+              <summary className="cursor-pointer font-semibold">Technical details</summary>
+              <pre className="mt-2 whitespace-pre-wrap font-mono bg-red-500/5 p-3 rounded-xl overflow-auto max-h-64">
+                {err.message}{'\n\n'}{err.stack}
+              </pre>
+            </details>
             <button type="button" onClick={() => this.setState({ error: null })}
               className="text-xs font-bold bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
               Try Again
@@ -363,7 +367,8 @@ function MainLayoutContent() {
   const needsTermsAcceptance = userProfile && (!userProfile.hasAcceptedTerms || userProfile.firstLogin);
 
   return (
-    <div className="flex h-screen w-full max-w-full overflow-hidden overflow-x-hidden bg-background text-foreground antialiased select-none font-sans transition-colors duration-300">
+    <div className="flex h-[100dvh] w-full max-w-full overflow-hidden overflow-x-hidden bg-background text-foreground antialiased font-sans transition-colors duration-300">
+      <a href="#routing-container-parent" className="skip-to-content">Skip to main content</a>
       {/* Sidebar / mobile drawer */}
       <Sidebar mobileOpen={mobileSidebarOpen} onMobileClose={() => setMobileSidebarOpen(false)} instructorApproved={instructorApproved} />
 
@@ -375,7 +380,7 @@ function MainLayoutContent() {
         {/* Scrollable layout panel */}
         <main 
           id="routing-container-parent" 
-          className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [&::-webkit-scrollbar]:hidden px-3 py-4 sm:px-4 md:px-6 lg:px-8 pb-24 md:pb-8 focus:outline-hidden"
+          className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-none [&::-webkit-scrollbar]:hidden px-3 py-4 sm:px-4 md:px-6 lg:px-8 pb-24 lg:pb-8 focus:outline-hidden"
         >
           {/* Slide & Fade entering animation Container */}
           <div className="max-w-7xl mx-auto w-full animate-in fade-in duration-300">

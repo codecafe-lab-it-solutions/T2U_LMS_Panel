@@ -144,6 +144,9 @@ export default function ProductsPage({ onBackToHome, onOrder }: ProductsPageProp
           <div className="relative max-w-2xl mx-auto">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50" />
             <input
+              id="products-search"
+              name="products_search"
+              aria-label="Search products"
               type="text"
               placeholder="Search products by name or description..."
               value={searchTerm}

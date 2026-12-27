@@ -176,7 +176,7 @@ export default function LoginPage({ onBack, resetToken, portal }: LoginPageProps
   };
 
   return (
-    <div className={`min-h-screen w-full flex flex-col justify-between p-4 sm:p-6 relative overflow-x-clip transition-colors duration-300 select-none ${darkMode ? 't2u-gradient-bg text-foreground' : 't2u-light-bg text-foreground'}`}>
+    <div className={`min-h-screen w-full flex flex-col justify-between p-4 sm:p-6 relative overflow-x-clip transition-colors duration-300 ${darkMode ? 't2u-gradient-bg text-foreground' : 't2u-light-bg text-foreground'}`}>
       {/* Ambient blobs */}
       <div className="absolute top-[-10%] left-[50%] -translate-x-1/2 w-[600px] h-[350px] rounded-full bg-violet-600/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] rounded-full bg-orange-500/5 blur-[90px] pointer-events-none" />

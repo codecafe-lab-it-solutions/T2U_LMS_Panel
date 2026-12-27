@@ -107,6 +107,9 @@ export default function ExploreAllCourses({ onOpenEnrollModal, onBackToHome }: E
           <div className="relative max-w-2xl mx-auto">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50" />
             <input
+              id="courses-search"
+              name="courses_search"
+              aria-label="Search courses"
               type="text"
               placeholder="Search courses by name, topic, or category…"
               value={searchTerm}
